@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蜀王世系图 · 大明修墓志</title>
+<style>
+body{margin:0;background:#110f0c;color:#efdfba;font:17px KaiTi,STKaiti,serif}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;border-bottom:1px solid #947c50}
+h1{font:inherit;font-size:clamp(20px,3vw,30px);letter-spacing:.12em}
+a,button{font:inherit;color:inherit;text-decoration:none;border:1px solid #93794a;padding:8px 10px;background:#261f14;cursor:pointer}
+main{height:calc(100dvh - 77px);overflow:auto;background:radial-gradient(#352d20,#100e0c)}
+img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.large img{width:max(160%,1300px);height:auto;cursor:zoom-out}
+</style><script defer src="../map-transition.js"></script></head>
+<body><header><h1>蜀王世系图</h1><div><button>放大</button> <a href="../1 地图页/map.html">前往地图</a></div></header>
+<main><img src="蜀王世系传承表.jpeg" alt="蜀王世系传承表"></main>
+<script>
+const chart=document.querySelector('main'),toggle=document.querySelector('button');
+toggle.onclick=chart.onclick=()=>{toggle.textContent=chart.classList.toggle('large')?'缩小':'放大'};
+</script></body></html>

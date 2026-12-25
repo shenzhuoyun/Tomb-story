@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大明修墓志 · 明蜀王陵地宫漫游</title>
+<link rel="stylesheet" href="overture.css">
+<script src="story.js" defer></script>
+<script src="overture.js" defer></script>
+</head>
+<body>
+<main id="play">
+  <section id="court" class="scene">
+    <img class="plate" data-art="court" fetchpriority="high" alt="">
+    <svg class="sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="leaf"><stop stop-color="#8f3a11"/><stop offset=".45" stop-color="#ffdc86"/><stop offset="1" stop-color="#bf6423"/></linearGradient>
+        <path id="cloud" d="M-300 91Q-50 66 44 24C5 24 20-4 58-4C59-32 97-43 123-32C159-73 241-61 228-22C269-35 296-10 273 3C251 15 201 10 189 23Q234 13 510 1C350 19 245 12 122 43C25 66 18 51-300 91Z" fill="url(#leaf)"/>
+        <g id="swirl"><use href="#cloud"/><path fill="none" stroke="#8a3717" stroke-width="3" d="M-50 66Q124 39 170 6C206-16 162-32 148-10C141 6 165 6 163-5M56 21C24 9 63-5 88 6C43-32 136-44 125-10Q201-88 220-14M78 19Q132 10 121-4M202 0Q270-19 252-4"/></g>
+        <path id="wing" d="M0 0Q-14-21-42-29L-30-18L-34-19Q-17-12 0 4Q17-10 38-6Q22-18 0 0"/>
+      </defs>
+      <g class="flock" fill="#22100e">
+        <use href="#wing" x="975" y="228"/><use href="#wing" transform="translate(1055 180) rotate(-20) scale(.6)"/><use href="#wing" transform="translate(1115 240) rotate(16) scale(.44)"/>
+      </g>
+      <g class="clouds"><use href="#swirl" transform="translate(760 402) rotate(-8) scale(.96)"/>
+      <use href="#swirl" transform="translate(1110 126) rotate(-9) scale(.5)"/></g>
+      <g class="near"><use href="#swirl" transform="translate(12 768) rotate(-8) scale(2)"/></g>
+    </svg>
+  </section>
+  <section id="road" class="scene">
+    <img class="plate" data-art="road" alt="">
+    <div class="mist"></div><div class="wind"></div>
+  </section>
+  <section id="mourning" class="scene">
+    <img class="plate" data-art="mourning" alt="">
+    <img class="plate silk" data-art="mourning" alt="">
+  </section>
+  <section id="stone" class="scene">
+    <div id="rubbing"><img data-art="inscription" alt="《大明蜀僖王圹志》碑文"><i></i></div>
+  </section>
+  <section id="title" class="scene">
+    <img class="plate" data-art="mourning" alt="">
+    <svg id="drawing" viewBox="0 0 1060 680" fill="none" stroke="currentColor" aria-hidden="true">
+      <defs>
+        <g id="pillar">
+          <path d="M0 566V314h24v252zM6 322v230M19 322v230M-7 566h38v12H-7zM-2 559h28v7H-2zM-9 296h42v15H-9zM-24 275l11 20h50l12-20M-18 275v-8h60v8zM-4 268v-15h32v15"/>
+        </g>
+      </defs>
+      <g stroke-width="1.7" stroke-linejoin="round">
+        <path d="M60 580H1000M174 595h712M314 610h432M260 626h540M213 642h634M106 560h146M808 560h146M125 451h110M825 451h110"/>
+        <path d="M295 126Q256 169 182 198L109 205L92 191Q124 273 530 262Q936 273 968 191L951 205L878 198Q804 169 765 126Z"/>
+        <path d="M88 185Q147 239 530 225Q913 239 972 185M98 200Q175 251 530 238Q885 251 962 200M295 112H765V128H295zM292 126l-22-29 17 7 8-28 11 29 25 7M768 126l22-29-17 7-8-28-11 29-25 7"/>
+        <g id="tiles" stroke-width=".95"></g>
+        <path d="M220 311H840M220 330H840M236 339H824M243 353H817M250 366H810M257 369v192h534V369M405 361v217h250V361M530 372v193M418 374h224v188H418z"/>
+        <g id="lattice" stroke-width="1"></g>
+        <use href="#pillar" x="223"/><use href="#pillar" x="377"/><use href="#pillar" x="659"/><use href="#pillar" x="813"/>
+        <path opacity=".5" d="M30 262H1030M160 330h740M295 56v565M765 56v565M530 20V672M30 579h1000M115 400h830M37 188H1023"/>
+      </g>
+    </svg>
+    <img id="section" data-art="section" alt="蜀僖王陵地宫剖面图">
+    <div id="nameplate"><h1></h1><p></p></div>
+  </section>
+  <section id="shop" class="scene">
+    <img class="plate" data-art="shop" alt="">
+    <div class="sunbeam"></div>
+    <div id="man"><img data-art="officer" alt="官差"></div>
+    <button id="scroll" hidden><span><img data-art="plan" draggable="false" alt="蜀僖王陵地宫平面图"></span><b>点击或拖动展开图纸</b></button>
+    <div id="dialogue"><strong id="speaker"></strong><p id="words"></p><i></i></div>
+    <div id="choices" hidden>
+      <a id="accept"></a><button id="refuse"></button>
+    </div>
+    <details hidden id="source"><summary>史料</summary><p></p><a target="_blank" rel="noopener">查看圹志原图 ↗</a></details>
+    <div id="ending" hidden><h2></h2><button id="again"></button></div>
+  </section>
+  <div id="dust" aria-hidden="true"></div>
+  <div id="wipe" aria-hidden="true"></div>
+</main>
+<nav aria-label="开篇控制">
+  <button id="replay" title="重看开篇">重看</button>
+  <button id="music" aria-pressed="false">开启音乐</button>
+  <button id="skip">跳过  》</button>
+</nav>
+<noscript>请启用 JavaScript 观看开篇。</noscript>
+</body>
+</html>

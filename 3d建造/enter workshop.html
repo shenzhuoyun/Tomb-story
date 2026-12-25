@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b2025">
+  <title>大明修墓志：明蜀王陵地宫漫游 · 地宫建造</title>
+  <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="enter.css">
+  <link rel="stylesheet" href="workshop-extras.css">
+<script>
+    try {
+      if (sessionStorage.getItem('ming-tomb-enter-fade')) {
+        sessionStorage.removeItem('ming-tomb-enter-fade');
+        document.documentElement.classList.add('enter-fade');
+      }
+    } catch {}
+  </script>
+  <style>
+    .enter-fade body::after {content:"";position:fixed;inset:0;background:#0b171a;z-index:99999;pointer-events:none;animation:workshopEnter .9s ease-out forwards}
+    @keyframes workshopEnter {from{opacity:1}to{opacity:0;visibility:hidden}}
+    @media(prefers-reduced-motion:reduce){.enter-fade body::after{animation-duration:.01s}}
+  </style>
+</head>
+<body>
+  <main id="stage" aria-label="蜀僖王陵三维沙盘">
+    <canvas id="world" aria-label="拖动旋转，滚轮缩放，点选构件进行编辑" tabindex="0"></canvas>
+    <canvas id="guide"></canvas>
+  </main>
+  <header>
+    <a class="back" href="../1 地图页/map.html" title="前往地图" aria-label="前往地图" data-icon="back"></a>
+    <h1>蜀僖王陵</h1><span class="seal">蜀</span>
+  </header>
+  <aside id="shelf" aria-label="构件库">
+    <div class="shelf-title"><h2>构件库</h2><button id="filter" data-icon="filter" aria-expanded="false" title="筛选构件" aria-label="筛选构件"></button></div>
+    <div id="filters" hidden></div>
+    <div id="catalog"></div>
+  </aside>
+  <button id="tasks" title="查看建造进度"><span id="goal"></span><span id="meter"></span><small id="easy-percent" hidden></small></button>
+  <nav>
+    <button id="switchMode" data-icon="mode"><span id="difficulty">模式</span></button>
+    <button id="plans" data-icon="plan">图纸</button>
+    <a href="../2 僖王陵/explore.html" data-icon="gate">查看实景</a>
+  </nav>
+  <div class="tools">
+    <button id="rotate" title="旋转构件 (R)" aria-label="旋转构件" data-icon="rotate"></button>
+    <button id="move" title="移动构件 (M)" aria-label="移动构件" data-icon="move"></button>
+    <button id="remove" title="拆除 (Delete)" aria-label="拆除" data-icon="remove"></button>
+    <button id="undo" title="撤销 (Ctrl+Z)" aria-label="撤销" data-icon="undo"></button>
+    <button id="collection-open" title="营造拾遗" aria-label="营造拾遗" data-icon="book"><span class="tool-count" id="collection-count">0/6</span></button>
+    <button id="audio-open" title="声音设置" aria-label="声音设置" data-icon="sound"></button>
+    <button id="more" title="视角与建造选项" aria-label="更多操作" data-icon="more"></button>
+  </div>
+  <section id="options" hidden>
+    <button id="fit">复位视角</button><button id="topView">俯视对图</button><button id="roof">合上券顶</button>
+    <button id="tutorial">重看建造引导</button>
+    <button id="help">操作说明</button>
+  </section>
+  <button id="blueprint" title="展开营造图纸"><img src="地宫平面图.jpg" alt="地宫平面图"><span>展开图纸　↗</span></button>
+  <output id="notice" aria-live="polite"></output>
+  <button id="collection-toast" hidden aria-live="polite"></button>
+  <footer>
+    <button id="reset" hidden>重回荒地</button>
+    <div id="prompt">
+      <span id="hint"></span>
+      <select id="variant" hidden aria-label="选择构件规格"></select>
+      <button id="source" hidden>看实物</button>
+      <button id="cancel" hidden>取消</button>
+      <button id="place" hidden>落位</button>
+    </div>
+    <button id="submit">交差 <span>→</span></button>
+  </footer>
+  <dialog id="modes" aria-labelledby="modeTitle">
+    <p class="eyebrow">蜀 僖 王 陵　 /　 营 陵 工 坊</p>
+    <h2 id="modeTitle">选择建造模式</h2>
+    <p class="commission">奉命营建蜀僖王陵。先看图纸，再动工。</p>
+    <div class="choices">
+      <button id="easy"><strong>简单</strong><span>循着亮点建</span><small>选好构件，轻点亮处就能安放。</small><em id="easySave"></em></button>
+      <button id="medium"><strong>适中</strong><span>照着图纸建</span><small>自己找位置，靠近时构件会自动对齐。</small><em id="mediumSave"></em></button>
+      <button id="hard"><strong>困难</strong><span>独当一面</span><small>一墙一凳，都由你亲手安放。交差时见分晓。</small><em id="hardSave"></em></button>
+    </div>
+    <div class="modeFoot"><span>进度自动保存</span><button id="resume" hidden>继续当前建造</button><a href="../1 地图页/map.html">前往地图</a></div>
+  </dialog>
+  <dialog id="panel">
+    <button id="close" aria-label="关闭" data-icon="close"></button>
+    <h2 id="heading"></h2><div id="body"></div><div id="actions"></div>
+  </dialog>
+  <dialog id="onboarding" aria-labelledby="onboarding-title">
+    <p class="onboarding-kicker">蜀僖王陵 · 营陵工坊 <span id="lesson"></span></p>
+    <h2 id="onboarding-title"></h2>
+    <div id="onboarding-art" aria-hidden="true"></div>
+    <p id="onboarding-copy"></p>
+    <div class="onboarding-actions"><button id="onboarding-skip">跳过引导</button><button id="onboarding-next"></button></div>
+  </dialog>
+  <dialog id="collection-book" aria-labelledby="collection-heading">
+    <div class="collection-head"><button id="collection-back" hidden>返回册页</button><h2 id="collection-heading">营造拾遗</h2><button id="collection-close" aria-label="关闭图鉴">关闭</button></div>
+    <div id="collection-content"></div>
+  </dialog>
+  <dialog id="audio-settings" aria-labelledby="audio-heading">
+    <div class="collection-head"><h2 id="audio-heading">声音设置</h2><button id="audio-close">关闭</button></div>
+    <label class="audio-row">背景音乐<input id="workshop-music-on" type="checkbox"></label>
+    <label class="audio-row">音乐音量<input id="workshop-music-volume" type="range" min="0" max="100" aria-label="音乐音量"><output id="music-value"></output></label>
+    <label class="audio-row">操作音效<input id="workshop-fx-on" type="checkbox"></label>
+    <label class="audio-row">音效音量<input id="workshop-fx-volume" type="range" min="0" max="100" aria-label="音效音量"><output id="fx-value"></output></label>
+    <p id="audio-status" hidden>音频素材暂未载入，音量设置会保留。</p>
+  </dialog>
+  <noscript>请启用 JavaScript 以进入三维工坊。</noscript>
+  <script src="render.js"></script><script src="enter-model.js"></script>
+  <script src="enter-plan.js"></script><script src="workshop-audio.js"></script><script src="collection.js"></script><script src="enter.js"></script><script src="onboarding.js"></script>
+</body>
+</html>
+

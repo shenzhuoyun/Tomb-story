@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大明修墓志 · 片名字体试映</title>
+<link rel="stylesheet" href="overture.css">
+<style>
+#title *{animation:none!important}
+#fontbar{position:fixed;z-index:4;top:2%;right:2%;display:flex;flex-wrap:wrap;justify-content:end;gap:6px;font:14px system-ui}
+#fontbar button{padding:8px 12px;background:#171413db;border:1px solid #dcb88b66;border-radius:4px}
+#fontbar button[aria-pressed=true]{background:#ebcd97;color:#301910}
+</style>
+<body>
+<section id="title" class="scene live revealed">
+    <img class="plate" data-art="mourning" alt="">
+    <svg id="drawing" viewBox="0 0 1060 680" fill="none" stroke="currentColor" aria-hidden="true">
+      <defs>
+        <g id="pillar">
+          <path d="M0 566V314h24v252zM6 322v230M19 322v230M-7 566h38v12H-7zM-2 559h28v7H-2zM-9 296h42v15H-9zM-24 275l11 20h50l12-20M-18 275v-8h60v8zM-4 268v-15h32v15"/>
+        </g>
+      </defs>
+      <g stroke-width="1.7" stroke-linejoin="round">
+        <path d="M60 580H1000M174 595h712M314 610h432M260 626h540M213 642h634M106 560h146M808 560h146M125 451h110M825 451h110"/>
+        <path d="M295 126Q256 169 182 198L109 205L92 191Q124 273 530 262Q936 273 968 191L951 205L878 198Q804 169 765 126Z"/>
+        <path d="M88 185Q147 239 530 225Q913 239 972 185M98 200Q175 251 530 238Q885 251 962 200M295 112H765V128H295zM292 126l-22-29 17 7 8-28 11 29 25 7M768 126l22-29-17 7-8-28-11 29-25 7"/>
+        <g id="tiles" stroke-width=".95"></g>
+        <path d="M220 311H840M220 330H840M236 339H824M243 353H817M250 366H810M257 369v192h534V369M405 361v217h250V361M530 372v193M418 374h224v188H418z"/>
+        <g id="lattice" stroke-width="1"></g>
+        <use href="#pillar" x="223"/><use href="#pillar" x="377"/><use href="#pillar" x="659"/><use href="#pillar" x="813"/>
+        <path opacity=".5" d="M30 262H1030M160 330h740M295 56v565M765 56v565M530 20V672M30 579h1000M115 400h830M37 188H1023"/>
+      </g>
+    </svg>
+    <img id="section" data-art="section" alt="蜀僖王陵地宫剖面图">
+    <div id="nameplate"><h1></h1><p></p></div>
+  </section>
+<div id="fontbar"></div>
+<script src="story.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+  function ink(id,d){
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',d);
+    $(id).append(path);
+  }
+  for(let j=-27;j<=27;j++){
+    const x = 530+j*8.63, end = 530+j*14.5;
+    ink('tiles','M'+x+' 130Q'+(x+j*.5)+' 175 '+end+' '+(224-18*Math.pow(j/27,6)));
+  }
+  for(let j=0;j<2;j++){
+    for(let i=0;i<12;i++)ink('lattice','M'+(265+427*j+9*i)+' 370v181');
+    for(let i=0;i<6;i++)ink('lattice','M'+(261+427*j)+' '+(378+33*i)+'h110');
+    for(let i=0;i<5;i++)for(let n=0;n<8;n++)
+      ink('lattice','M'+(432+j*112+19*i)+' '+(388+23*n)+'a2 2 0 1 0 4 0a2 2 0 1 0 -4 0');
+  }
+
+document.querySelectorAll('[data-art]').forEach(img=>img.src=OPENING.assets[img.dataset.art]);
+const heading=document.querySelector('h1');
+for(const letter of OPENING.title){
+ const span=document.createElement('span');
+ span.textContent=letter;
+ heading.append(span);
+}
+document.querySelector('#nameplate p').textContent=OPENING.subtitle;
+const fonts=[['原版楷体','KaiTi'],['华文行楷','STXingkai'],['华文新魏','STXinwei'],['方正舒体','FZShuTi']];
+fonts.forEach(([label,family],i)=>{
+ const button=document.createElement('button');
+ button.textContent=label;
+ button.onclick=()=>{
+  heading.style.fontFamily='"'+family+'","'+label+'",serif';
+  for(const el of $('fontbar').children)el.setAttribute('aria-pressed',String(el===button));
+ };
+ $('fontbar').append(button);
+ if(i===1)button.click();
+});
+</script></body></html>
