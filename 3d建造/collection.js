@@ -47,7 +47,7 @@ window.WorkshopCollect = (() => {
     const box=$('collection-toast');
     box.replaceChildren();
     const thumb=document.createElement(card?'img':'span');
-    if(card){thumb.src=photo(card.item);thumb.alt=''}else{thumb.className='award-seal';thumb.textContent='成'}
+    if(card){thumb.src=displayPhoto(photo(card.item));thumb.alt=''}else{thumb.className='award-seal';thumb.textContent='成'}
     const copy=document.createElement('span');
     const label=document.createElement('small');label.textContent=card?'营造拾遗 · 新收录':'成就解锁';
     const title=document.createElement('strong');title.textContent=card?titles.join(' · '):medalsHere.map(e=>e.item.title).join(' · ');
@@ -73,7 +73,7 @@ window.WorkshopCollect = (() => {
     for(const v of volumes){
       const found=cards.has(v.id), b=make('button','volume-card'+(found?'':' sealed'));
       b.disabled=!found;
-      if(found){const img=make('img');img.src=photo(v);img.alt=v.caption;img.loading='lazy';b.append(img)}
+      if(found){const img=make('img');img.src=displayPhoto(photo(v));img.alt=v.caption;img.loading='lazy';b.append(img)}
       else b.append(make('div','closed-page','封'));
       b.append(make('small','',v.volume),make('strong','',found?v.title:'尚未收录'));
       b.onclick=()=>detail(v.id);grid.append(b);
@@ -92,7 +92,7 @@ window.WorkshopCollect = (() => {
     $('collection-heading').textContent=v.volume+' · '+v.title;
     content.replaceChildren();
     const link=make('a','collection-photo');link.href=photo(v);link.target='_blank';link.rel='noopener';
-    const img=make('img');img.src=photo(v);img.alt=v.caption;link.append(img,make('span','',v.caption+'　查看原图 ↗'));
+    const img=make('img');img.src=displayPhoto(photo(v));img.alt=v.caption;link.append(img,make('span','',v.caption+'　查看原图 ↗'));
     content.append(link,make('p','collection-text',v.text));
     if(v.question)content.append(make('p','collection-question',v.question));
     const citation=make('p','collection-citation','参阅翁善良《成都明代蜀僖王陵发掘简报》。');

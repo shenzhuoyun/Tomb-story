@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="overture.css">
 <script src="story.js" defer></script>
 <script src="overture.js" defer></script>
-</head>
+<script src="../media.js"></script><script defer src="../map-transition.js"></script></head>
 <body>
 <main id="play">
   <section id="court" class="scene">
@@ -79,7 +79,7 @@
   <button id="replay" title="重看开篇">重看</button>
   <button id="music" aria-pressed="false">开启音乐</button>
   <button id="skip">跳过  》</button>
-</nav>
+<a id="leaveStory" hidden href="../1 地图页/map.html">前往地图</a></nav>
 <noscript>请启用 JavaScript 观看开篇。</noscript>
-</body>
+<script>if(['#replay','#choice'].includes(location.hash))document.getElementById('leaveStory').hidden=false</script></body>
 </html>

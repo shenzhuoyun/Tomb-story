@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id), C=window.OLD,L=C.labels,A=C.assets,T=C.timing;
 const docs=[...C.documents,...Object.values(C.extra)].filter(x=>x?.image);
 const music=new Audio(A.music), steps=new Audio(A.steps),knock=A.knock?new Audio(A.knock):null;
-music.volume=.11;steps.volume=.3;
+music.preload=steps.preload='none';music.volume=.11;steps.volume=.3;
 let state,chosen=null,index=0,letters=0,enabled=false,timer,typing;
 const el=(tag,txt,parent)=>{const n=document.createElement(tag);n.textContent=txt;parent.append(n);return n};
 document.body.style.setProperty('--fade',T.fade+'ms');
@@ -28,9 +28,13 @@ function legend(text='',sub=''){
   n.querySelector('strong').textContent=text;n.querySelector('small').textContent=sub;
   n.hidden=!text;
 }
+let introRun=0;
 function restart(){
   stop();chosen=null;scene('intro');legend(C.title,C.time);play(knock||steps);
-  timer=setTimeout(()=>talk(0),T.intro);
+  const token=++introRun;
+  Promise.race([$('home').decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>{
+    if(token===introRun&&state==='intro')timer=setTimeout(()=>talk(0),T.intro);
+  });
 }
 function talk(i){
   stop();index=i;letters=0;scene('talk');legend();const [person,text]=C.lines[i];
@@ -55,6 +59,7 @@ function choose(){
   const [person,line]=C.lines.at(-1);
   $('speaker').textContent=person;$('words').textContent=line;
 }
+let shotRun=0;
 function run(n){
   const shot=chosen.shots[n];
   if(!shot){stop();scene('end');legend(chosen.ending);timer=setTimeout(reveal,T.ending);return}
@@ -63,7 +68,11 @@ function run(n){
   if(name==='shut')play(steps);
   if(name==='hills'){steps.pause();play(music)}
   if(name==='dark')music.pause();
-  timer=setTimeout(()=>run(n+1),ms);
+  const image=$(name)?.querySelector('img');
+  const token=++shotRun;
+  Promise.race([image?.decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>{
+    if(token===shotRun&&state===name&&chosen)timer=setTimeout(()=>run(n+1),ms);
+  });
 }
 function page(i){
   const doc=docs[i];$('full').href=$('evidence').src=doc.image;$('evidence').alt=doc.name;

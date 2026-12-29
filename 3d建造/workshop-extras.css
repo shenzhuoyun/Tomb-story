@@ -52,3 +52,11 @@
 @media(max-width:700px){
   #collection-toast{right:max(12px,env(safe-area-inset-right));bottom:max(74px,calc(env(safe-area-inset-bottom) + 62px));width:min(280px,calc(100vw - 24px))}
 }
+
+/* 成就提示居中显示，点击区域保持轻量。 */
+#collection-toast{
+  position:fixed;inset:50% auto auto 50%;translate:-50% -50%;
+  width:min(350px,calc(100vw - 28px));z-index:100;
+  box-shadow:0 12px 48px #081b2170;
+}
+#collection-toast[hidden]{display:none!important}

@@ -21,14 +21,14 @@
     @keyframes workshopEnter {from{opacity:1}to{opacity:0;visibility:hidden}}
     @media(prefers-reduced-motion:reduce){.enter-fade body::after{animation-duration:.01s}}
   </style>
-</head>
+<script defer src="../map-transition.js"></script><script src="../media.js"></script><style>header .back{display:inline-flex;align-items:center;white-space:nowrap;font-size:14px} @media(max-width:800px){header h1{font-size:18px}header .seal{display:none}}</style></head>
 <body>
   <main id="stage" aria-label="蜀僖王陵三维沙盘">
     <canvas id="world" aria-label="拖动旋转，滚轮缩放，点选构件进行编辑" tabindex="0"></canvas>
     <canvas id="guide"></canvas>
   </main>
   <header>
-    <a class="back" href="../1 地图页/map.html" title="前往地图" aria-label="前往地图" data-icon="back"></a>
+    <a class="back" href="../1 地图页/map.html" title="前往地图" aria-label="前往地图" data-icon="back">地图</a>
     <h1>蜀僖王陵</h1><span class="seal">蜀</span>
   </header>
   <aside id="shelf" aria-label="构件库">
@@ -75,7 +75,7 @@
     <h2 id="modeTitle">选择建造模式</h2>
     <p class="commission">奉命营建蜀僖王陵。先看图纸，再动工。</p>
     <div class="choices">
-      <button id="easy"><strong>简单</strong><span>循着亮点建</span><small>选好构件，轻点亮处就能安放。</small><em id="easySave"></em></button>
+      <button id="easy"><strong>简单</strong><span>循着绿影建</span><small>按住构件，拖到绿色区域松手安放。</small><em id="easySave"></em></button>
       <button id="medium"><strong>适中</strong><span>照着图纸建</span><small>自己找位置，靠近时构件会自动对齐。</small><em id="mediumSave"></em></button>
       <button id="hard"><strong>困难</strong><span>独当一面</span><small>一墙一凳，都由你亲手安放。交差时见分晓。</small><em id="hardSave"></em></button>
     </div>
@@ -102,7 +102,7 @@
     <label class="audio-row">音乐音量<input id="workshop-music-volume" type="range" min="0" max="100" aria-label="音乐音量"><output id="music-value"></output></label>
     <label class="audio-row">操作音效<input id="workshop-fx-on" type="checkbox"></label>
     <label class="audio-row">音效音量<input id="workshop-fx-volume" type="range" min="0" max="100" aria-label="音效音量"><output id="fx-value"></output></label>
-    <p id="audio-status" hidden>音频素材暂未载入，音量设置会保留。</p>
+    <p id="audio-status" hidden>部分声音暂不可用。</p>
   </dialog>
   <noscript>请启用 JavaScript 以进入三维工坊。</noscript>
   <script src="render.js"></script><script src="enter-model.js"></script>

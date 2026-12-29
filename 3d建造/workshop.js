@@ -360,7 +360,7 @@
     const copy={'营陵巧匠':'监工绕着地宫走了两圈，没挑出毛病。你终于可以回家了。','侥幸过关':'监工看了看图纸，又看了看你的地宫。「罢了，能交差。」','奉命返工':'监工把图样递了回来，指了指还需调整的地方。'};
     dialog(a.ending,'<div class="score">'+a.score+' / 100</div><canvas id="built"></canvas>'+copy[a.ending]+
       (a.issues.length?'<details open><summary>待调整 · '+a.issues.length+' 项</summary>'+a.issues.join('<br>')+'</details>':''),
-      [[a.ending==='奉命返工'?'返回返工':'继续完善',()=>{}],['前往地图',()=>location.href=document.querySelector('a.back').href],['查看实景',()=>location.href=document.querySelector('nav a').href,true]]);
+      [[a.ending==='奉命返工'?'返回返工':'继续完善',()=>{}],['前往地图',()=>window.MapTransition.go(document.querySelector('a.back').href)],['查看实景',()=>location.href=document.querySelector('nav a').href,true]]);
     const snap=$('built');snap.width=680;snap.height=345;snap.style.width='100%';
     R.draw(snap.getContext('2d'),scene,R.camera(680,345,.94,.56,18,340,216),light);
   }

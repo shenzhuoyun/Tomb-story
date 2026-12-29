@@ -76,7 +76,7 @@
     modes.close();
     if(m===mode)return;
     clearTimeout(noticeTimer);$('notice').textContent='';
-    mode=m;readPlan=false;key=storageKey(m);P=createWorkshopPlan(m);
+    mode=m;document.querySelector('nav a').href='../2 僖王陵/explore.html?from='+m;readPlan=false;key=storageKey(m);P=createWorkshopPlan(m);
     $('difficulty').textContent=labels[m]+' ▾';
     clear();undo.length=0;ghost=null;
     zoom=1;angle=home.angle;tilt=home.tilt;
@@ -178,7 +178,7 @@
   let ghost;
   function drawGhost(p){
     const k=view.scale, lift=p.type==='paving'?.28:P.fixed(p)?.62:.46;
-    const key=[p.type,p.index||0,p.r,k,angle,tilt,p.type==='table'&&P.distance(p,P.goals[18])<.74].join('/');
+    const key=[mode,p.type,p.index||0,p.r,k,angle,tilt,p.type==='table'&&P.distance(p,P.goals[18])<.74].join('/');
     if(ghost?.key!==key){
       const mesh=P.mesh(p,100),tile=document.createElement('canvas');
       const margin=['paving','walls'].includes(p.type)?16:p.type==='sidewall'?10:P.categories.陈设.includes(p.type)?3:6;
@@ -189,6 +189,11 @@
       const dy=p.type==='walls'?1.5:['gate','flanks','doors','wings'].includes(p.type)?1.9:p.type==='stele'?1:0;
       v.x+=tile.width/2-sx;v.y+=tile.height/2-sy+dy*v.scale;
       const mask=R.draw(tile.getContext('2d'),[mesh],v,R.sunshine([mesh],440));
+      if(easy()){
+        const ctx=tile.getContext('2d');
+        ctx.globalCompositeOperation='source-atop';
+        ctx.fillStyle='rgba(60,225,130,.58)';ctx.fillRect(0,0,tile.width,tile.height);
+      }
       ghost={key,tile,scale,dy,mask};
     }
     const [x,y]=view.project(p.x,P.height(p)+lift,p.z);
@@ -213,15 +218,23 @@
     g.clearRect(0,0,width,height);
     if(!placing||covered){ghost=null;return}
     const at=(x,z,y=0)=>view.project(x,P.height(over||{type:placing})+y,z);
-    if(over)drawGhost(over);
-    if(easy())for(const p of available(placing)){
-      const [x,y]=at(p.x,p.z);
-      const on=over&&P.distance(p,over)<.1;
-      g.fillStyle=on?'#e8fae8':'#183c3bea';g.strokeStyle='#c4f9dc';g.lineWidth=1.5;
-      g.beginPath();g.arc(x,y,compact()?8:12,0,Math.PI*2);g.fill();g.stroke();
-      if(on)g.strokeStyle='#183c3b';
-      g.beginPath();g.moveTo(x-4,y);g.lineTo(x+4,y);g.moveTo(x,y-4);g.lineTo(x,y+4);g.stroke();
+    if(easy()){
+      g.save();
+      for(const p of available(placing)){
+        const [w,d]=P.size(p);
+        const active=over&&P.distance(p,over)<.1;
+        g.beginPath();
+        for(const [i,[a,b]] of [[-1,-1],[1,-1],[1,1],[-1,1]].entries()){
+          const xy=at(p.x+a*Math.max(.48,w),p.z+b*Math.max(.48,d),.05);
+          if(i)g.lineTo(...xy);else g.moveTo(...xy);
+        }
+        g.closePath();g.lineWidth=active?3:2;
+        g.strokeStyle='#92ffbc';g.fillStyle=active?'#49e89385':'#4aca875e';
+        g.shadowColor='#41ef87';g.shadowBlur=7;g.fill();g.stroke();
+      }
+      g.restore();
     }
+    if(over)drawGhost(over);
     if(!over)return;
     if(P.free&&P.height(over)){
       const [x,y]=view.project(over.x,0,over.z);
@@ -292,10 +305,10 @@
       if(reached)return {...near,r:turn??near.r};
       if(fixed)return null;
     }else if(near&&(dist(near)<Math.max(compact()?16:25,view.scale*(fixed?2.15:.9))||
-      fixed&&Math.abs(X)<4.9&&Math.abs(Z)<14.5&&(count(placing)===1||Math.abs(Z-near.z)<2.35))){
+      fixed&&Math.abs(X)<4.9&&Math.abs(Z)<14.5&&(['paving','walls'].includes(placing)||Math.abs(Z-near.z)<2.35))){
       return {...near,r:turn??near.r};
     }
-    if(fixed)return null;
+    if(fixed||(easy()&&near))return null;
     const p={type:placing,x:X,z:Z,r:turn??pieces[moving]?.r??0};
     return P.valid(p,pieces.filter((_,i)=>i!==moving))?p:null;
   }
@@ -321,19 +334,19 @@
     if(easy())$('easy-percent').textContent=Math.round(100*a.ok.filter(Boolean).length/a.ok.length)+'%';
     $('reset').hidden=!pieces.length;
     $('blueprint').hidden=!!pieces.length||!!placing;
-    $('place').hidden=!easy()||!over;$('cancel').hidden=!current&&!covered;
+    $('place').hidden=true;$('cancel').hidden=!current&&!covered;
     $('cancel').textContent=covered?'剖开券顶':'取消';
     $('source').hidden=!current;
     $('source').textContent=evidence[current]?'看实物':'看图纸';
     $('variant').hidden=!(P.free&&placing&&P.variants[placing]);
-    $('hint').textContent=covered?'券顶已合上':placing?(over?'点亮处，或选「落位」':'移到空位或亮点'):current?P.names[current]:
+    $('hint').textContent=covered?'券顶已合上':placing?(over?'拖到绿色区域，松手安放':'拖到绿色区域'):current?P.names[current]:
       !pieces.length?'先从左侧选「石铺地」，铺好地面。':a?.score===100?'地宫已成，可以交差了。':'拖动空地转动沙盘 · 点击上方任务查看进度';
     if(!easy()&&!covered){
       $('hint').textContent=placing?(P.free?'点选位置 · R 旋转':'自行定位，点击放置'):current?P.names[current]:
         P.free?'参照图纸摆放 · 完工后交差':pieces.length?'参照图纸建造 · 拖动空地转动沙盘':'先铺地，再按图纸找到各构件的位置';
     }
     if(!current&&!covered&&!pieces.length){
-      $('hint').textContent=!readPlan?'先看图纸，也可点右上角「查看实景」。':P.free?'从左侧挑选构件，拖到沙盘上。':'先选左侧的「石铺地」，在荒地上铺好地面。';
+      $('hint').textContent=!readPlan?'先看图纸，也可点右上角「查看实景」。':P.free?'从左侧挑选构件，拖到沙盘上。':'按住左侧「石铺地」，拖到沙盘上。';
     }
     $('blueprint').classList.toggle('unread',!readPlan);
     for(const t in buttons){
@@ -384,7 +397,7 @@
     }else sync();
   }
   function place(p){
-    if(!p||!P.valid(p,pieces.filter((_,i)=>i!==moving))){toast(easy()?'这里放不下，试试亮点处':'此处无法放置');return}
+    if(!p||!P.valid(p,pieces.filter((_,i)=>i!==moving))){toast(easy()?'这里放不下，请拖到绿色区域':'此处无法放置');return}
     const list=pieces.slice();if(moving<0)list.push(p);else list[moving]=p;
     const before=easy()?P.assess(pieces):null,after=easy()?P.assess(list):null;
     commit(list);
@@ -484,7 +497,7 @@
       const p=target(x,y);
       if(easy()&&floating(x,y)&&(!p||!P.goals.some(t=>t.type===placing&&P.distance(t,p)<.01)))return place(over);
       if(p)return place(p);
-      toast(easy()?'这里放不下，试试亮点处':P.free?'请把中心放在沙盘范围内':'此处无法放置，请核对图纸');return;
+      toast(easy()?'这里放不下，请拖到绿色区域':P.free?'请把中心放在沙盘范围内':'此处无法放置，请核对图纸');return;
     }
     const id=hit(x,y);
     clear();selected=id>=0?id:-1;sync();
@@ -519,7 +532,12 @@
       const changed=!!over!==!!result||over?.index!==result?.index||over?.r!==result?.r||(!P.fixed({type:placing})&&result?.z!==over?.z&&P.goals.some(t=>t.type===placing&&(t.z===result?.z||t.z===over?.z)));
       over=result;
       if(changed)refresh();
-      guides();return;
+      guides();
+      if(easy()&&!result){
+        const icon=buttons[placing]?.querySelector('canvas');
+        if(icon){g.save();g.globalAlpha=.85;g.drawImage(icon,e.clientX-45,e.clientY-64,90,74);g.restore()}
+      }
+      return;
     }
     queue(true);
   }
@@ -534,7 +552,7 @@
       const drop=releaseTarget;
       if(drop)place(drop);
       else if(moving>=0){clear();sync();toast('未落位，已放回原处')}
-      else{over=easy()?available(placing)[0]||null:null;turn=null;refresh();guides();toast(easy()?'未落位，请点亮处继续':'未放置，请重新选择位置')}
+      else{over=easy()?available(placing)[0]||null:null;turn=null;refresh();guides();toast(easy()?'未落位，请拖到绿色区域':'未放置，请重新选择位置')}
     }else queue();
   }
   function cancelDrag(){pointer=null;clear();sync()}
@@ -583,7 +601,7 @@
     }
   }
   function help(){
-    const how=easy()?'从「石铺地」开始，点亮处安放构件。点上方任务可找到下一件。':
+    const how=easy()?'从「石铺地」开始，拖到绿色区域松手安放。点上方任务可找到下一件。':
       P.free?'选好构件后，点地面安放。门殿、石门、门侧墙和厢房可在底栏选规格。构件可重复使用，交差时再核对位置、朝向和数量。':
       '从「石铺地」开始。按图找准房间，再把构件拖到合适的位置。';
     dialog('营造指南','<p>先看平面图，沿墓门往里走，依次是甬道、前庭、中庭和棺室。</p><p>'+how+'</p>'+
@@ -631,7 +649,7 @@
       const [file,name,direction,route]=sheets[i];
       for(const b of tabs)b.setAttribute('aria-pressed',String(+b.dataset.sheet===i));
       $('drawing').alt=name+' · '+direction;
-      $('original').href=$('drawing').src=file+'.jpg';
+      $('original').href=file+'.jpg';$('drawing').src=displayPhoto(file+'.jpg');
       $('original').title='打开原图';
       $('route').textContent=direction+'　｜　'+route;
     }
@@ -649,7 +667,7 @@
     const copy={'营陵巧匠':'监工收起图纸，笑道：「好手艺！这座地宫，准予交差。」','顺利交差':'监工在工册上落了印。「辛苦了，今日便可交差。」','继续营建':'监工在图上圈出了下一步。再得 '+(a.passMark-a.score)+' 分就能交差。'};
     dialog(a.ending,'<div class="score">'+a.score+' / 100</div><canvas id="built"></canvas>'+copy[a.ending]+
       (a.issues.length?'<details'+(passed?'':' open')+'><summary>'+(passed?'精进建议':'下一步')+' · '+a.issues.length+' 项</summary><div class="review">'+a.issues.join('<br>')+'</div></details>':'')+WorkshopCollect.summary(),
-      [[passed?'继续完善':'继续建造',()=>{}],['前往地图',()=>WorkshopAudio.navigate(document.querySelector('a.back').href)],['查看实景',()=>WorkshopAudio.navigate(document.querySelector('nav a').href)],['继续人生',()=>WorkshopAudio.navigate('../动画/盗墓支线/index.html'),true]]);
+      [[passed?'继续完善':'继续建造',()=>{}],['前往地图',()=>window.MapTransition.go(document.querySelector('a.back').href)],['查看实景',()=>WorkshopAudio.navigate(document.querySelector('nav a').href)],['继续人生',()=>WorkshopAudio.navigate('../动画/盗墓支线/index.html'),true]]);
     const snap=$('built');snap.width=680;snap.height=345;snap.style.width='100%';
     const shot=snap.getContext('2d'),assembly=scene,lighting=light;
     const draw=t=>{
@@ -702,4 +720,6 @@
   });
   addEventListener('resize',resize);
   rebuild();refresh();resize();pickMode();
+  const resumeMode=new URLSearchParams(location.search).get('resume');
+  if(Object.hasOwn(labels,resumeMode))$(resumeMode).click();
 })();

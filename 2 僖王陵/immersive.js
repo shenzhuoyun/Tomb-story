@@ -26,10 +26,10 @@
   let audioContext = null;
   let roomToneGain = null;
   const footstepClip = new Audio(encodeURI(window.TOUR?.footstepSrc || '音效/脚步声.mp3'));
-  footstepClip.preload = 'auto';
+  footstepClip.preload = 'none';
   footstepClip.volume = .24;
   const pickupClip = new Audio(encodeURI(window.TOUR?.pickupSrc || '音效/拾取物品声音.mp3'));
-  pickupClip.preload = 'auto';
+  pickupClip.preload = 'none';
   pickupClip.volume = .2;
   let mediaUnlocked = false;
   let endingShown = false;
@@ -188,7 +188,7 @@
     approachShown = near;
     const source = near ? scene.approach.src : scene.src;
     curtain.classList.add('turning');
-    document.querySelector('#room')?.style.setProperty('--scene-bg', `url("${encodeURI(source)}")`);
+    document.querySelector('#room')?.style.setProperty('--scene-bg', `url("${displayPhoto(encodeURI(source))}")`);
     img.style.opacity = 0;
     img.addEventListener('load', () => {
       window.fit?.();
@@ -202,7 +202,7 @@
       }
     }, { once: true });
     img.addEventListener('error', () => curtain.classList.remove('turning'), { once: true });
-    img.src = encodeURI(source);
+    img.src = displayPhoto(encodeURI(source));
     img.alt = near ? `${scene.title} · 走近墓门` : scene.title;
   }
 
@@ -264,6 +264,7 @@
 
   function runTravel(target) {
     if (travel) return;
+    warmPhoto(scenes[target].src);
     travel = { target, revealing: false };
     curtain.classList.remove('turning');
     curtain.classList.add('black');
@@ -281,7 +282,7 @@
   }
 
   window.change = (sceneIndex) => {
-    const target = (Number(sceneIndex) + scenes.length) % scenes.length;
+    const target = Math.max(0,Math.min(Number(sceneIndex),scenes.length-1));
     const from = activeScene;
     if (target !== from) {
       cancelPendingEnding();

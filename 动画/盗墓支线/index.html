@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="night.css">
 <script defer src="../../0 开篇介绍/story.js"></script>
 <script defer src="story.js"></script><script defer src="night.js"></script>
-</head>
+<script defer src="../../map-transition.js"></script><script src="../../media.js"></script></head>
 <body>
 <main id="stage">
 <div id="room"><div id="frame"><img id="home" alt=""><div id="door"></div></div><div id="candle"></div></div>
@@ -30,5 +30,5 @@
 <div id="sources"></div><footer><a id="view"></a><button id="retry"></button><a id="map"></a></footer></section>
 </div></article>
 <aside id="note"></aside>
-<nav><button id="replay"></button><button id="music"></button><button id="skip"></button></nav>
-</body></html>
+<nav><button id="replay"></button><button id="music"></button><button id="skip"></button><a id="leaveStory" hidden href="../../1 地图页/map.html">前往地图</a></nav>
+<script>if(['#replay','#choice'].includes(location.hash))document.getElementById('leaveStory').hidden=false</script></body></html>

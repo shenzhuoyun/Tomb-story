@@ -84,12 +84,13 @@
       body::after{content:"";position:fixed;inset:0;z-index:2147483647;background:black;pointer-events:none;animation:mapArrival .7s ease-out both}
       @keyframes mapArrival{0%,12%{opacity:1}100%{opacity:0;visibility:hidden}}
     }
+    @media(max-width:700px){body.map-exploring .tomb-list{width:calc(100vw - 28px);left:14px;top:auto;bottom:14px;max-height:32dvh}body.map-exploring .legend{display:none}}
   </style>
-</head>
+<script src="../media.js"></script></head>
 <body>
   <div id="container" aria-label="成都明蜀王陵遗址地图"></div>
   <div class="map-wash"></div>
-  <button class="return-intro" id="returnIntro" type="button">返回介绍</button>
+  <button class="return-intro" id="returnIntro" type="button">返回主菜单</button>
   <aside class="tomb-list" id="tombList" aria-label="遗址列表"><h2 class="tomb-list-title">遗址目录</h2><div class="tomb-list-items" id="tombListItems"></div></aside>
   <div class="intro-panel">
     <div class="eyebrow">Beyond the Tomb</div>
@@ -100,40 +101,40 @@
      一座墓葬不仅记录了墓主人的身份与生平，也通过建筑、装饰、器物和空间秩序，呈现特定时代的社会制度、审美观念和精神世界。<br>
      蜀王的地宫里，为什么也有庭院和殿宇？<br>沿着墓道往里走，看看石头如何雕成屋檐，再试着亲手造一座地下宫殿。</p>
     <nav class="actions" aria-label="探索入口">
-      <a class="action" href="../3d建造/enter%20workshop.html">我的空间 · 地宫建造</a>
+      <a class="action" href="../3d建造/enter%20workshop.html">营陵工坊 · 地宫建造</a>
       <button class="action primary" id="exploreAll" type="button">探访遗址</button>
       <button class="action" id="openCatalog" type="button">文物图鉴</button>
-      <button class="action" id="openStory" type="button">剧情</button>
+      <button class="action" id="openStory" type="button">剧情回顾</button>
       <a class="action" href="../0 开篇介绍/蜀王世系图.html">蜀王世系图</a>
     </nav>
-    <div class="panel-foot"><span>明 · 蜀藩王陵</span>　/　成都 · 正觉山</div>
+    <div class="panel-foot" style="font:15px KaiTi,serif;letter-spacing:.05em">推荐路线　营陵工坊 → 交差 → 继续人生 → 实景探访</div>
   </div>
-  <div class="map-controls"><button class="map-control" id="focusCore">核心陵区</button><button class="map-control" id="showAll">查看全域</button><button class="map-control map-music-control" id="mapMusicToggle" type="button" aria-pressed="false">音乐：播放</button></div><audio id="mapMusic" src="../2 僖王陵/音效/清平乐（关大洲）.mp3" autoplay preload="auto" loop></audio>
+  <div class="map-controls"><button class="map-control" id="focusCore">核心陵区</button><button class="map-control" id="showAll">查看全域</button><button class="map-control map-music-control" id="mapMusicToggle" type="button" aria-pressed="false">音乐：播放</button></div><audio id="mapMusic" src="../2 僖王陵/音效/清平乐（关大洲）.mp3" preload="none" loop></audio>
   <div class="legend"><div class="legend-item"><i class="legend-dot featured"></i>可进入探索</div><div class="legend-item"><i class="legend-dot"></i>陵墓遗址</div></div>
   <div class="catalog-backdrop" id="catalogBackdrop" role="dialog" aria-modal="true" aria-labelledby="catalogTitle">
     <section class="catalog"><div class="catalog-head"><h2 id="catalogTitle">文物图鉴 · 明蜀王陵博物馆藏品</h2><button class="catalog-close" id="closeCatalog">关闭</button></div>
       <div class="catalog-tools"><button class="tomb-figure-map-open" id="openFigureMap" type="button">查看僖王陵俑位图</button></div>
       <div class="catalog-grid">
-        <figure class="artifact"><img src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/2%20%E5%89%8D%E5%BA%AD%20%E5%89%8D%E6%AE%BF/%E7%A2%91%E9%A2%9D.jpeg" alt="圹志碑额"><figcaption>圹志碑额</figcaption></figure>
-        <figure class="artifact"><img src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/2%20%E5%89%8D%E5%BA%AD%20%E5%89%8D%E6%AE%BF/%E7%A2%91%E6%96%87.jpeg" alt="圹志碑文"><figcaption>僖王圹志碑文</figcaption></figure>
-        <figure class="artifact"><img src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/2%20%E5%89%8D%E5%BA%AD%20%E5%89%8D%E6%AE%BF/%E9%BE%99%E7%BA%B9.png" alt="龙纹构件"><figcaption>龙纹构件</figcaption></figure>
-        <figure class="artifact"><img src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/2%20%E5%89%8D%E5%BA%AD%20%E5%89%8D%E6%AE%BF/%E5%89%8D%E5%BA%AD_%E7%9F%B3%E9%9B%95%E7%87%94%E7%82%89.jpeg" alt="石雕燔炉"><figcaption>石雕燔炉</figcaption></figure>
-        <figure class="artifact"><img src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/4%20%E4%B8%AD%E5%BA%AD/2%E9%BE%99%E6%A4%85%E7%BA%B9%E6%A0%B7.jpeg" alt="龙椅纹样"><figcaption>龙椅纹样</figcaption></figure>
-        <figure class="artifact"><img src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/5%20%E5%90%8E%E6%AE%BF/%E5%A3%81%E7%94%BB%E4%BA%91%E7%BA%B9.jpeg" alt="壁画云纹"><figcaption>寝殿壁画 · 云纹</figcaption></figure>
-        <figure class="artifact museum-object"><img src="../3%20%E6%98%AD%E7%8E%8B%E9%99%B5/%E7%8E%8B%E5%A6%83%E7%A2%91.jpg" alt="昭王陵王妃碑"><figcaption><strong>王妃碑</strong><span>昭王陵 · 墓志资料</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../3%20%E6%98%AD%E7%8E%8B%E9%99%B5/%E8%BF%87%E4%BB%99%E6%A1%A5.jpg" alt="昭王陵过仙桥"><figcaption><strong>过仙桥</strong><span>昭王陵 · 墓室隔墙门洞</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../3%20%E6%98%AD%E7%8E%8B%E9%99%B5/%E9%BE%99%E7%BA%B9%E6%95%B4%E4%BD%93.jpg" alt="昭王陵龙纹石刻"><figcaption><strong>龙纹石刻</strong><span>昭王陵 · 棺床装饰</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../3%20%E6%98%AD%E7%8E%8B%E9%99%B5/%E4%B8%B9%E5%87%A4%E6%9C%9D%E9%98%B3%E5%9B%BE%E6%A1%88%20%E5%8F%B3%E8%BE%B9.jpg" alt="丹凤朝阳图案"><figcaption><strong>丹凤朝阳图案</strong><span>昭王陵 · 王妃棺室装饰</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E7%90%89%E7%92%83%E5%85%A7%E4%BE%8D%E4%BF%91.jpg" alt="明琉璃內侍俑"><figcaption><strong>明琉璃內侍俑</strong><span>僖王陵</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E5%B0%86%E5%86%9B%E4%BF%91.jpg" alt="明三彩琉璃将军俑"><figcaption><strong>明三彩琉璃将军俑</strong><span>僖王陵</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E7%90%89%E7%92%83%E8%BF%91%E4%BE%8D%E4%BF%91.jpg" alt="明琉璃近侍俑"><figcaption><strong>明琉璃近侍俑</strong><span>僖王陵</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E5%A9%A2%E5%A5%B3%E6%8D%A7%E9%A3%9F%E7%9B%92%E4%BF%91.jpg" alt="明三彩琉璃婢女捧食盒俑"><figcaption><strong>明三彩琉璃婢女捧食盒俑</strong><span>昭王陵</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E6%8A%9A%E7%90%B4%E4%BF%91.jpg" alt="明三彩琉璃抚琴俑"><figcaption><strong>明三彩琉璃抚琴俑</strong><span>昭王陵</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E8%83%A1%E4%BA%BA%E4%BF%91.jpg" alt="明三彩琉璃胡人俑"><figcaption><strong>明三彩琉璃胡人俑</strong><span>昭王陵</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E4%BB%AA%E4%BB%97%E4%BF%91.jpg" alt="明三彩琉璃仪仗俑"><figcaption><strong>明三彩琉璃仪仗俑</strong><span>昭王陵</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%8C%81%E7%9B%BE%E4%BF%91.jpg" alt="持盾俑"><figcaption><strong>持盾俑</strong><span>明蜀王陵馆藏</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E7%BA%A2%E9%99%B6%E8%BF%91%E4%BE%8D%E4%BF%91.jpg" alt="明红陶近侍俑"><figcaption><strong>明红陶近侍俑</strong><span>定王次妃墓</span></figcaption></figure>
-        <figure class="artifact museum-object"><img src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E9%AA%91%E4%BB%95%E4%BF%91.jpg" alt="明三彩琉璃骑仕俑"><figcaption><strong>明三彩琉璃骑仕俑</strong><span>定王次妃墓</span></figcaption></figure>
+        <figure class="artifact"><img decoding="async" data-src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/2%20%E5%89%8D%E5%BA%AD%20%E5%89%8D%E6%AE%BF/%E7%A2%91%E9%A2%9D.jpeg" alt="圹志碑额"><figcaption>圹志碑额</figcaption></figure>
+        <figure class="artifact"><img decoding="async" data-src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/2%20%E5%89%8D%E5%BA%AD%20%E5%89%8D%E6%AE%BF/%E7%A2%91%E6%96%87.jpeg" alt="圹志碑文"><figcaption>僖王圹志碑文</figcaption></figure>
+        <figure class="artifact"><img decoding="async" data-src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/2%20%E5%89%8D%E5%BA%AD%20%E5%89%8D%E6%AE%BF/%E9%BE%99%E7%BA%B9.png" alt="龙纹构件"><figcaption>龙纹构件</figcaption></figure>
+        <figure class="artifact"><img decoding="async" data-src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/2%20%E5%89%8D%E5%BA%AD%20%E5%89%8D%E6%AE%BF/%E5%89%8D%E5%BA%AD_%E7%9F%B3%E9%9B%95%E7%87%94%E7%82%89.jpeg" alt="石雕燔炉"><figcaption>石雕燔炉</figcaption></figure>
+        <figure class="artifact"><img decoding="async" data-src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/4%20%E4%B8%AD%E5%BA%AD/2%E9%BE%99%E6%A4%85%E7%BA%B9%E6%A0%B7.jpeg" alt="龙椅纹样"><figcaption>龙椅纹样</figcaption></figure>
+        <figure class="artifact"><img decoding="async" data-src="../2%20%E5%83%96%E7%8E%8B%E9%99%B5/5%20%E5%90%8E%E6%AE%BF/%E5%A3%81%E7%94%BB%E4%BA%91%E7%BA%B9.jpeg" alt="壁画云纹"><figcaption>寝殿壁画 · 云纹</figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../3%20%E6%98%AD%E7%8E%8B%E9%99%B5/%E7%8E%8B%E5%A6%83%E7%A2%91.jpg" alt="昭王陵王妃碑"><figcaption><strong>王妃碑</strong><span>昭王陵 · 墓志资料</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../3%20%E6%98%AD%E7%8E%8B%E9%99%B5/%E8%BF%87%E4%BB%99%E6%A1%A5.jpg" alt="昭王陵过仙桥"><figcaption><strong>过仙桥</strong><span>昭王陵 · 墓室隔墙门洞</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../3%20%E6%98%AD%E7%8E%8B%E9%99%B5/%E9%BE%99%E7%BA%B9%E6%95%B4%E4%BD%93.jpg" alt="昭王陵龙纹石刻"><figcaption><strong>龙纹石刻</strong><span>昭王陵 · 棺床装饰</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../3%20%E6%98%AD%E7%8E%8B%E9%99%B5/%E4%B8%B9%E5%87%A4%E6%9C%9D%E9%98%B3%E5%9B%BE%E6%A1%88%20%E5%8F%B3%E8%BE%B9.jpg" alt="丹凤朝阳图案"><figcaption><strong>丹凤朝阳图案</strong><span>昭王陵 · 王妃棺室装饰</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E7%90%89%E7%92%83%E5%85%A7%E4%BE%8D%E4%BF%91.jpg" alt="明琉璃內侍俑"><figcaption><strong>明琉璃內侍俑</strong><span>僖王陵</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E5%B0%86%E5%86%9B%E4%BF%91.jpg" alt="明三彩琉璃将军俑"><figcaption><strong>明三彩琉璃将军俑</strong><span>僖王陵</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E7%90%89%E7%92%83%E8%BF%91%E4%BE%8D%E4%BF%91.jpg" alt="明琉璃近侍俑"><figcaption><strong>明琉璃近侍俑</strong><span>僖王陵</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E5%A9%A2%E5%A5%B3%E6%8D%A7%E9%A3%9F%E7%9B%92%E4%BF%91.jpg" alt="明三彩琉璃婢女捧食盒俑"><figcaption><strong>明三彩琉璃婢女捧食盒俑</strong><span>昭王陵</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E6%8A%9A%E7%90%B4%E4%BF%91.jpg" alt="明三彩琉璃抚琴俑"><figcaption><strong>明三彩琉璃抚琴俑</strong><span>昭王陵</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E8%83%A1%E4%BA%BA%E4%BF%91.jpg" alt="明三彩琉璃胡人俑"><figcaption><strong>明三彩琉璃胡人俑</strong><span>昭王陵</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E4%BB%AA%E4%BB%97%E4%BF%91.jpg" alt="明三彩琉璃仪仗俑"><figcaption><strong>明三彩琉璃仪仗俑</strong><span>昭王陵</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%8C%81%E7%9B%BE%E4%BF%91.jpg" alt="持盾俑"><figcaption><strong>持盾俑</strong><span>明蜀王陵馆藏</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E7%BA%A2%E9%99%B6%E8%BF%91%E4%BE%8D%E4%BF%91.jpg" alt="明红陶近侍俑"><figcaption><strong>明红陶近侍俑</strong><span>定王次妃墓</span></figcaption></figure>
+        <figure class="artifact museum-object"><img decoding="async" data-src="../5%20%E6%96%87%E7%89%A9%E9%A1%B5/%E6%98%8E%E4%B8%89%E5%BD%A9%E7%90%89%E7%92%83%E9%AA%91%E4%BB%95%E4%BF%91.jpg" alt="明三彩琉璃骑仕俑"><figcaption><strong>明三彩琉璃骑仕俑</strong><span>定王次妃墓</span></figcaption></figure>
       </div><p class="catalog-note">收录遗址现场资料与明蜀王陵博物馆公布的文物图像，并标注所属墓葬。点击地图遗址点，可查看对应介绍。</p>
     </section>
   </div>
@@ -206,7 +207,7 @@
     function setNarration(text){introEls.narration.classList.remove('show');setTimeout(()=>{introEls.narration.textContent=text;introEls.narration.classList.add('show')},120)}
     function openTombIntro(tomb){
       clearIntroTimers();activeIntro=tomb;introEls.card.dataset.site=tomb.id;introEls.title.textContent=tomb.name;introEls.kicker.textContent=`${tomb.era} · 遗址影像与空间叙事`;introEls.story.textContent=tomb.story;introEls.meta.textContent=tomb.meta;
-      introEls.visual.innerHTML=tomb.visualSvg||`<img src="${tomb.visual}" alt="${tomb.name}遗址资料图">`;
+      introEls.visual.innerHTML=tomb.visualSvg||`<img src="${displayPhoto(tomb.visual)}" alt="${tomb.name}遗址资料图">`;
       if(tomb.id==='zhao') introEls.visual.insertAdjacentHTML('beforeend',`<svg class="dual-plan" viewBox="0 0 500 330" aria-hidden="true"><path class="room" d="M46 60H454V270H46Z"/><path class="room" d="M62 76H242V254H62Z M258 76H438V254H258Z"/><path class="partition" d="M250 60V140 M250 195V270"/><rect class="coffin" x="108" y="130" width="90" height="62" rx="5"/><rect class="coffin" x="302" y="130" width="90" height="62" rx="5"/><path class="door" d="M249 140L224 161V195L249 195Z"/><text x="144" y="225" fill="#ad9662" text-anchor="middle" font-size="12">左室</text><text x="348" y="225" fill="#ad9662" text-anchor="middle" font-size="12">右室</text></svg><i class="door-light"></i><div class="bridge-details"><img src="../3%20%E6%98%AD%E7%8E%8B%E9%99%B5/%E8%BF%87%E4%BB%99%E6%A1%A5%E4%BE%A7%E9%9D%A2%E5%9B%BE.jpeg" alt="过仙桥侧面纹样"><img src="../3%20%E6%98%AD%E7%8E%8B%E9%99%B5/%E4%B8%AD%E5%BA%AD%E5%B7%A6%E5%8F%B3%E4%B8%A4%E4%BE%A7.jpeg" alt="昭王陵左右棺室">`);
       setNarration(tomb.narration);introEls.actions.innerHTML='';introEls.progress.style.transition='none';introEls.progress.style.width='0';
       introEls.backdrop.classList.add('show');introEls.backdrop.setAttribute('aria-hidden','false');requestAnimationFrame(()=>{introEls.progress.style.transition=`width ${tomb.duration}ms linear`;introEls.progress.style.width='100%'});
@@ -234,7 +235,7 @@
         const marker=new AMap.Marker({position:[tomb.lng,tomb.lat],content:`<div class="map-point" data-id="${tomb.id}" title="${tomb.name}"><i class="${cls}"></i><span class="map-point-label">${tomb.name}</span></div>`,anchor:'center',zIndex:tomb.type==='explore'?120:100,offset:new AMap.Pixel(0,0)});
         marker.on('click',()=>openTombIntro(tomb));markers.push(marker);
       });
-      map.add(markers);mapReady=true;
+      map.add(markers);mapReady=true;focusControls.forEach(b=>b.hidden=false);
       map.on('zoomend',()=>{
         const spread=map.getZoom()<13.5;
         markers.forEach((marker,i)=>marker.setOffset(spread&&i<3?new AMap.Pixel([-34,0,34][i],i===1?10:-10):new AMap.Pixel(0,0)));
@@ -244,6 +245,8 @@
       document.querySelector('#showAll').onclick=()=>map.setFitView(markers,false,[100,100,100,100],15);
     }
     document.querySelector('#exploreAll').onclick=()=>{document.body.classList.add('map-exploring');if(mapReady)map.setFitView(markers,false,[105,105,105,105],15)};document.querySelector('#returnIntro').onclick=()=>document.body.classList.remove('map-exploring');document.querySelector('#tombListItems').replaceChildren(...tombData.map(tomb=>{const button=document.createElement('button');button.type='button';button.className='tomb-list-item';button.innerHTML=`${tomb.name}<small>${tomb.era}</small>`;button.onclick=()=>{if(mapReady)map.setZoomAndCenter(15.2,[tomb.lng,tomb.lat],true,500);openTombIntro(tomb)};return button}));document.querySelectorAll('.ornament').forEach(node=>node.remove());
+    const focusControls=document.querySelectorAll('#showAll,#focusCore');
+    focusControls.forEach(b=>b.hidden=!mapReady);
     function loadMap(){
     if(window.AMap){
       const districtSearch=new AMap.DistrictSearch({subdistrict:0,extensions:'all',level:'city'});
@@ -255,7 +258,10 @@
     const sdk=document.getElementById('mapSdk');
     if(window.AMap)loadMap();else sdk.addEventListener('load',loadMap,{once:true});
     const backdrop=document.querySelector('#catalogBackdrop');
-    document.querySelector('#openCatalog').addEventListener('click',()=>backdrop.classList.add('show'));
+    document.querySelector('#openCatalog').addEventListener('click',()=>{
+      backdrop.classList.add('show');
+      backdrop.querySelectorAll('img[data-src]').forEach(img=>{img.loading='lazy';img.src=displayPhoto(img.dataset.src);img.removeAttribute('data-src')})
+    });
     document.querySelector('#closeCatalog').addEventListener('click',()=>backdrop.classList.remove('show'));
     backdrop.addEventListener('click',event=>{if(event.target===backdrop)backdrop.classList.remove('show')});
     const artifactDescriptions={
@@ -302,9 +308,9 @@
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(detailBackdrop.classList.contains('show')){closeArtifactDetail();return}if(figureBackdrop.classList.contains('show')){closeFigureMap();return}backdrop.classList.remove('show');closeTombIntro()}});
   </script>
 <dialog id="storyMenu" style="color:#efe1bf;background:#191611;border:1px solid #9b8152;padding:28px;max-width:min(90vw,440px);width:100%;box-shadow:0 20px 70px #0009">
-    <h2 style="font-weight:400;margin:0 0 20px">剧情</h2>
+    <h2 style="font-weight:400;margin:0 0 20px">剧情回顾</h2>
     <div style="display:grid;gap:12px">
-      <a class="action" href="../0 开篇介绍/网页开屏.html">介绍动画</a>
+      <a class="action" href="../0 开篇介绍/网页开屏.html#replay">介绍动画</a>
       <a class="action" href="../0 开篇介绍/网页开屏.html#choice">初次抉择 · 营建王陵</a>
       <a class="action" id="branchLink" href="../动画/盗墓支线/index.html">陵寝旧事</a>
       <button class="action" id="closeStory" type="button">关闭</button>
@@ -327,7 +333,7 @@
       link.textContent=unlocked?'陵寝旧事':'陵寝旧事 · 交差后解锁';
       link.style.opacity=unlocked?'1':'.45';
       link.setAttribute('aria-disabled',String(!unlocked));
-      if(unlocked)link.href='../动画/盗墓支线/index.html';else link.removeAttribute('href');
+      if(unlocked)link.href='../动画/盗墓支线/index.html#replay';else link.removeAttribute('href');
       storyMenu.showModal();
     };
     document.getElementById('closeStory').onclick=()=>storyMenu.close();

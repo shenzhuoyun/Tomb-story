@@ -327,7 +327,7 @@
     document.querySelector('#viewer')?.classList.remove('show');
     const active = Number(document.querySelector('.route-stop.active')?.dataset.i || 0);
     if (active > 0) window.change(active - 1);
-    else window.location.href = '../1%20%E5%9C%B0%E5%9B%BE%E9%A1%B5/map.html';
+    else window.MapTransition.go('../1%20%E5%9C%B0%E5%9B%BE%E9%A1%B5/map.html');
   });
 
   window.openPinDetail = (pin) => {

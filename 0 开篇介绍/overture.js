@@ -4,9 +4,25 @@
   const $ = id => document.getElementById(id);
   const shop = $('shop'), scroll = $('scroll'), source = $('source');
   const shopPlate = shop.querySelector('.plate');
-  for (const path of [C.assets.officerScene, C.assets.handScene]) {
-    const image = new Image();
-    image.src = path;
+  const ready=new Set(), pending=new Map();
+  function prepare(id){
+    if(!id||pending.has(id))return;
+    const pictures=[...$(id).querySelectorAll('[data-art]')].filter(img=>img.dataset.art!=='officer');
+    const job=Promise.all(pictures.map(async img=>{
+      img.fetchPriority=id==='court'?'high':'auto';
+      img.src=displayPhoto(C.assets[img.dataset.art]);
+      try{await img.decode()}catch{
+        await new Promise(resolve=>setTimeout(resolve,650));
+        try{await img.decode()}catch{}
+      }
+    })).then(()=>ready.add(id));
+    pending.set(id,job);
+  }
+  prepare('court');prepare('road');
+  function upcoming(i){
+    prepare(C.shots[i+1]?.id||'shop');
+    if(i>=2)prepare('shop');
+    if(i>=3){warmPhoto(C.assets.officerScene);warmPhoto(C.assets.handScene)}
   }
   const root = document.documentElement.style;
   root.setProperty('--fade', T.fade+'s');
@@ -21,7 +37,7 @@
   const choiceLine = C.dialogue.findIndex(d => d[2] === 'choice');
   const entrance = C.dialogue.findIndex(d => d[2] === 'steps');
   const paper = C.dialogue.findIndex(d => d[2] === 'scroll');
-  document.querySelectorAll('[data-art]').forEach(img => img.src = C.assets[img.dataset.art]);
+  score.preload=steps.preload='none';
   $('accept').href = C.workshop;
   for(const id of ['accept','refuse']) $(id).textContent = C[id];
   $('again').textContent = C.retry;
@@ -114,14 +130,20 @@
   }
   function animate(now){
     if(phase!=='film')return;
-    if(prior) clock+=(now-prior)*T.filmRate/1000;
+    if(prior) clock+=Math.min(now-prior,150)*T.filmRate/1000;
     prior=now;
     let s=C.shots[shot];
+    if(!pending.has(C.shots[shot+1]?.id||'shop')||clock===0)upcoming(shot);
+    const next=C.shots[shot+1]?.id||'shop';
+    if(clock-start>=s.duration&&!ready.has(next)&&clock-start<s.duration+T.filmRate*3){
+      frame=requestAnimationFrame(animate);return;
+    }
     if(clock-start>=s.duration){
+      clock=start+s.duration;
       start+=s.duration;
       s=C.shots[++shot];
       if(!s){begin(false);return;}
-      show($(s.id));
+      upcoming(shot);show($(s.id));
     }
     const t=clock-start;
     active.querySelectorAll('.line').forEach((p,i)=>{
@@ -140,6 +162,10 @@
     if(s.id==='title')$('dust').hidden=false;
     frame=requestAnimationFrame(animate);
   }
+  let playToken=0;
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted&&phase==='leaving'){document.body.classList.remove('leaving');begin(true)}
+  });
   function replay(){
     clear();
     if(active) active.classList.remove('live');
@@ -150,10 +176,14 @@
     $('skip').hidden=false;
     score.currentTime=clock=prior=shot=start=0;
     show($(C.shots[0].id));
-    playScore();
-    frame=requestAnimationFrame(animate);
+    const token=++playToken;
+    Promise.race([pending.get('court'),new Promise(r=>setTimeout(r,3500))]).then(()=>{
+      if(token!==playToken||phase!=='film'||shot!==0)return;
+      playScore();frame=requestAnimationFrame(animate);
+    });
   }
   function begin(skipped){
+    prepare('shop');warmPhoto(C.assets.officerScene);warmPhoto(C.assets.handScene);
     clear();
     score.pause();
     show(shop);
@@ -245,7 +275,7 @@
       return;
     }
     clear();
-    shot=titleShot;
+    prepare('title');prepare('shop');shot=titleShot;
     clock=start=prior=0;
     $('title').classList.add('revealed');
     show($('title'));

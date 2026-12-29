@@ -184,3 +184,6 @@ body.leaving{opacity:0;transition:opacity .9s ease;pointer-events:none}
  #stone .line+.line{top:81%;left:27%;font-size:3.8vw}
 }
 @media(prefers-reduced-motion:reduce){.live #rubbing{animation:none}}
+
+#leaveStory{padding:.6em;border-left:1px solid #ead2a966}
+@media(max-width:560px){nav:has(#leaveStory:not([hidden])){font-size:12px;right:1%}nav:has(#leaveStory:not([hidden])) button{padding-inline:.55em}}
