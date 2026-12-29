@@ -325,9 +325,7 @@
   backScene?.addEventListener('click', () => {
     document.querySelector('#panelMask')?.classList.remove('show');
     document.querySelector('#viewer')?.classList.remove('show');
-    const active = Number(document.querySelector('.route-stop.active')?.dataset.i || 0);
-    if (active > 0) window.change(active - 1);
-    else window.MapTransition.go('../1%20%E5%9C%B0%E5%9B%BE%E9%A1%B5/map.html');
+    if (index > 0) window.change(index - 1);
   });
 
   window.openPinDetail = (pin) => {
@@ -393,4 +391,58 @@
   };
 
   window.updateTombMap(0);
+})();
+
+(()=>{
+const $=s=>document.querySelector(s);
+if(!$('#nextScene'))return;
+const params=new URLSearchParams(location.search);
+const source=params.get('from'), guide=source==='guide';
+const modeName={easy:'简单',medium:'适中',hard:'困难'};
+const difficulty=guide?params.get('mode'):source;
+const workshop=Object.hasOwn(modeName,difficulty)||source==='classic'||guide;
+const actions=$('.top-actions'),mapLink=actions.querySelector('a[href*="map.html"]');
+const returnLink=$('#backBuild');
+if(returnLink&&source==='story'){
+  const archive=new URL('../动画/盗墓支线/index.html',location.href);
+  returnLink.textContent='回看考古资料';
+  returnLink.classList.add('tour-exit');
+  $('.topbar .brand').textContent='陵寝旧事  ›  蜀僖王陵实景';
+  for(const link of [returnLink,$('.ending-actions a')].filter(Boolean)){
+    link.href=mapLink.href;
+    if(document.referrer&&new URL(document.referrer).pathname===archive.pathname&&history.length>1){
+      link.href=archive.href;
+      link.textContent='回看考古资料';
+      link.onclick=e=>{
+        if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();history.back();
+      };
+    }else if(link===returnLink)link.hidden=true;
+  }
+}else if(returnLink&&workshop){
+  if(source==='classic')returnLink.href='../3d建造/workshop.html';
+  else if(Object.hasOwn(modeName,difficulty))returnLink.href+='?resume='+difficulty;
+  const brand=$('.topbar .brand');
+  brand.textContent='营陵工坊'+(modeName[difficulty]?' · '+modeName[difficulty]:'')+'  ›  蜀僖王陵实景';
+  returnLink.classList.add('tour-exit');
+  const finish=$('.ending-actions a');
+  if(finish){finish.href=returnLink.href;finish.textContent='回到建造'}
+  for(const link of [returnLink,finish].filter(Boolean)){
+    link.addEventListener('click',e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      if(guide){e.preventDefault();window.close();setTimeout(()=>location.replace(link.href),180)}
+      else if(document.referrer&&history.length>1&&new URL(document.referrer).pathname===new URL(link.href).pathname){
+        e.preventDefault();history.back();
+      }else{e.preventDefault();location.replace(link.href)}
+    });
+  }
+  mapLink.hidden=true;
+}else{
+  if(returnLink)returnLink.hidden=true;
+  mapLink.classList.add('tour-exit');actions.prepend(mapLink);
+  if(document.referrer&&new URL(document.referrer).pathname===new URL(mapLink.href).pathname){
+    mapLink.textContent='回到地图';
+  }
+}
+$('#nextScene').onclick=()=>{if(index+1<window.TOUR.scenes.length)window.change(index+1)};
 })();

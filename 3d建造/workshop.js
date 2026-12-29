@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id), P=WorkshopPlan, R=Diorama;
+  const previews=greenPreviews();
   const icons={
     back:'M15 4l-8 8 8 8',close:'M5 5l14 14M19 5L5 19',
     rotate:'M20 8a9 9 0 0 0-16 0m0-5v5h5M4 16a9 9 0 0 0 16 0m0 5v-5h-5',
@@ -99,20 +100,7 @@
     view=camera(1);ratio=density;
     preview(v,fast);
   }
-  function preview(v,fast){
-    if(placing&&over&&!covered){
-      const lift=P.fixed(over)?1.08:.7;
-      const ghost=P.mesh(over,100,lift);
-      // Draw the lifted preview on its own transparent crop without recomputing the base image.
-      const [x,y]=v.project(over.x,lift,over.z),k=v.scale;
-      const temp=document.createElement('canvas');
-      temp.width=Math.ceil(k*9);temp.height=Math.ceil(k*9);
-      const left=Math.floor(x-k*4.5),top=Math.floor(y-k*6);
-      R.draw(temp.getContext('2d'),[ghost],{...v,w:temp.width,h:temp.height,x:v.x-left,y:v.y-top},light,-1,fast);
-      ctx.drawImage(temp,left,top);
-    }
-    guides();
-  }
+  function preview(){guides()}
   let qualityTimer;
   function queue(fast=false){
     epoch++;pending=null;
@@ -135,15 +123,9 @@
     const radius=Math.min(width*.277,height*.51);
     g.beginPath();g.ellipse(width*.5,orbitY-height*.135,radius,height*.135,0,.15,2.13);g.stroke();
     g.translate(width*.5,orbitY);g.rotate(Math.PI/4);g.fillStyle='#183437';g.fillRect(-4,-4,8,8);g.strokeRect(-4,-4,8,8);g.restore();
-    if(!placing||covered)return;
+    if(!placing||covered){previews.clear();return}
     const candidates=available(placing);
-    for(const p of candidates){
-      if(over&&P.distance(p,over)<.1)continue;
-      const [x,y]=at(p.x,p.z);
-      g.fillStyle='#183c3bea';g.strokeStyle='#c4f9dc';g.lineWidth=1.2;
-      g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill();g.stroke();
-      g.beginPath();g.moveTo(x-4,y);g.lineTo(x+4,y);g.moveTo(x,y-4);g.lineTo(x,y+4);g.stroke();
-    }
+    previews.draw(g,P,view,candidates.map(p=>({...p,r:over?.r??p.r})),pointer?.dragged?over:null);
     if(!over)return;
     const [w,d]=P.size(over),lift=P.fixed(over)?1.08:.7;
     g.save();g.strokeStyle='#cdffe0';g.shadowColor='#81ffaa';g.shadowBlur=7;
@@ -179,6 +161,8 @@
   function target(x,y){
     const [X,Z]=view.ground(x,y);
     const options=available(placing);
+    const visible=previews.hit(x,y);
+    if(visible)return {...visible,r:over?.r??visible.r};
     const dist=p=>Math.hypot(...view.project(p.x,0,p.z).map((n,i)=>n-(i?y:x)));
     const near=options.sort((a,b)=>dist(a)-dist(b))[0];
     if(near&&dist(near)<Math.max(19,view.scale*(P.fixed(near)?1.85:.63)))return {...near,r:over?.r||0};
@@ -187,6 +171,7 @@
     return P.valid(p,pieces.filter((_,i)=>i!==moving))?p:null;
   }
   function clear(){
+    previews.clear();
     placing=null;over=null;moving=-1;selected=-1;covered=false;animation++;
   }
   function refresh(){
@@ -215,11 +200,11 @@
       toast('已全部放置 · 点选场中构件可调整位置');sync();return;
     }
     placing=type;over=index>=0?{...pieces[index]}:available(type)[0]||null;
-    if(!quiet)toast(P.fixed({type})?'点击悬浮构件或亮点落位':'点击亮点吸附，也可在空地自由摆放');
+    if(!quiet)toast(P.fixed({type})?'拖到绿色虚影上松手安放':'拖到绿色虚影吸附，也可在空地自由摆放');
     sync();
   }
   function place(p){
-    if(!p||!P.valid(p,pieces.filter((_,i)=>i!==moving))){toast('这里放不下，试试亮点处');return}
+    if(!p||!P.valid(p,pieces.filter((_,i)=>i!==moving))){toast('这里放不下，试试绿色虚影处');return}
     const list=pieces.slice();if(moving<0)list.push(p);else list[moving]=p;
     const before=P.assess(pieces),after=P.assess(list);
     commit(list);
@@ -271,11 +256,7 @@
   }
   function choose(x,y){
     if(covered){clear();sync();return}
-    if(placing){
-      const p=target(x,y);
-      if(p&&P.fixed(p)||floating(x,y))return place(p&&P.fixed(p)?p:over);
-      if(p)return place(p);
-    }
+    if(placing)return toast('按住构件，拖到绿色虚影上松手');
     const id=hit(x,y);
     clear();selected=id>=0?id:-1;sync();
     if(selected>=0)toast('旋转、移动或拆除 · 也可直接拖动');
@@ -308,7 +289,8 @@
       if(p.type)begin(p.type);
       else choose(e.clientX,e.clientY);
     }else if(!p.orbit&&placing){
-      if(p.target)place(p.target);
+      const drop=target(e.clientX,e.clientY);
+      if(drop)place(drop);
       else{clear();sync();toast('已取消放置')}
     }else queue();
   }
@@ -346,7 +328,7 @@
     }
   }
   function help(){
-    dialog('拼装地宫','<p>点击底部构件，再点击悬浮预览或地面亮点放置。也可以从下方直接拖入沙盘。</p><p>门殿和石门沿中轴线吸附，可翻转 180°。陈设可以自由摆放，按 90° 旋转。点选已建构件，可用右侧按钮调整。按 Esc 或点空白取消。</p><p>拖动空地旋转视角，滚轮缩放。点左上角任务可定位未完成的构件。先安好四座门殿、入口石门和棺床，再补齐陈设。</p><small>进度保存在当前浏览器。交差后仍可继续修改或直接查看实景。</small>');
+    dialog('拼装地宫','<p>按住下方构件，拖到沙盘上的绿色虚影，松手安放。</p><p>门殿和石门沿中轴线吸附，可翻转 180°。陈设可以自由摆放，按 90° 旋转。点选已建构件，可用右侧按钮调整。按 Esc 或点空白取消。</p><p>拖动空地旋转视角，滚轮缩放。点左上角任务可定位未完成的构件。先安好四座门殿、入口石门和棺床，再补齐陈设。</p><small>进度保存在当前浏览器。交差后仍可继续修改或直接查看实景。</small>');
   }
   function plans(){
     dialog('营造图纸',['地宫平面图','地宫剖面图','地宫剖面图注解'].map((n,i)=>'<a target="_blank" rel="noopener" href="'+n+'.jpg">'+['平面图 · 入口在右','纵剖面图','手绘透视图 · 入口在左'][i]+' ↗<img alt="'+n+'" src="'+n+'.jpg"></a>').join('')+
@@ -382,11 +364,10 @@
     else if(k==='r')edit('rotate');
     else if(k==='m')edit('move');
     else if(k==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();edit('undo')}
-    else if(k==='enter'&&over&&e.target===canvas)place(over);
   });
   addEventListener('resize',resize);
   catalog();
   if(fresh){placing='gate';over=P.item(2)}
   rebuild();refresh();resize();
-  if(fresh)toast('点按悬浮门殿落位 · 拖动空地旋转',4800);
+  if(fresh)toast('拖动下方门殿到绿色虚影 · 拖动空地旋转',4800);
 })();

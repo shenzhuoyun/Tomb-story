@@ -6,6 +6,7 @@ window.WorkshopAudio = (() => {
   const tracks={music:'generated-audio/workshop-loop.wav',place:'generated-audio/place.wav',remove:'generated-audio/remove.wav',tool:'generated-audio/tool.wav',award:'generated-audio/award.wav',card:'generated-audio/card.wav',submit:'generated-audio/submit.wav'};
   // The audio transfer failed. No remote or commercial fallback is used.
   const available=new Set([]);
+  if(!available.size)$('audio-open').hidden=true;
   const defaults={musicOn:true,fxOn:true,musicVolume:.28,fxVolume:.45};
   let prefs={...defaults};try{const s=JSON.parse(localStorage.getItem(key));if(s)for(const k of Object.keys(defaults)){if(typeof s[k]===typeof defaults[k])prefs[k]=typeof defaults[k]==='number'?Math.max(0,Math.min(1,s[k])):s[k]}}catch{}
   let active=false,activated=false,leaving=false,fadeTimer=0,lastTool=0;

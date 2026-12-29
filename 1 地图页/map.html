@@ -219,12 +219,13 @@
       }
       (tomb.narrationSteps||[]).forEach(step=>introTimers.push(setTimeout(()=>setNarration(step.text),step.at)));
       if(tomb.href){
-        const skip=document.createElement('button');skip.className='tomb-action primary';skip.textContent='跳过动画，直接进入';skip.onclick=()=>{clearIntroTimers();location.href=tomb.href};introEls.actions.append(skip);
+        const skip=document.createElement('button');skip.className='tomb-action primary';skip.textContent='跳过动画，直接进入';skip.onclick=()=>{closeTombIntro();location.href=tomb.href};introEls.actions.append(skip);
         introNavigation=setTimeout(()=>{if(activeIntro===tomb){introEls.backdrop.classList.remove('show');introEls.backdrop.setAttribute('aria-hidden','true');introNavigation=setTimeout(()=>location.href=tomb.href,650)}},tomb.duration);
       }else{
         const close=document.createElement('button');close.className='tomb-action';close.textContent='前往地图';close.onclick=closeTombIntro;introEls.actions.append(close);
       }
     }
+    window.addEventListener('pageshow',e=>{if(e.persisted)closeTombIntro()});
     function closeTombIntro(){clearIntroTimers();activeIntro=null;introEls.backdrop.classList.remove('show');introEls.backdrop.setAttribute('aria-hidden','true')}
     document.querySelector('#closeTombIntro').onclick=closeTombIntro;introEls.backdrop.addEventListener('click',e=>{if(e.target===introEls.backdrop)closeTombIntro()});
     let mapReady=false;

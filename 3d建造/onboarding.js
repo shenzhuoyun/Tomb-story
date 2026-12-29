@@ -62,10 +62,10 @@
   function show() {
     const steps = [
       ['先看图纸','从图纸左侧的墓门往里走，依次是甬道、前庭、中庭和棺室。','展开图纸'],
-      ['走进蜀僖王陵','点照片，在新标签页里看看墓门。看完关闭新标签页，回来继续建造。','下一步'],
+      ['走进蜀僖王陵','点照片，在新标签页里看看墓门。看完点「回到建造」继续。','下一步'],
       ['铺设石地','在左侧构件库找到「石铺地」，按住它，拖到沙盘上再松手。','继续'],
       difficulty === 'easy'
-        ? ['安放墓门','按住「门殿」，拖到入口的绿色区域，松手安放。','开始建造']
+        ? ['安放墓门','按住「门殿」，拖到入口的绿色虚影上，松手安放。','开始建造']
         : difficulty === 'medium'
           ? ['找准墓门的位置','对照图纸，把「门殿」拖到入口附近。等它自动对齐，再松手。','开始建造']
           : ['安放墓门','选好「门殿」的样式，拖到你选定的位置。这里不会自动对齐。','开始建造']
@@ -81,7 +81,7 @@
     if (step === 1) {
       art.className = 'tour-demo';
       const tour = document.createElement('a');
-      tour.href = document.querySelector('nav a').href.split('?')[0]+'?from=guide';
+      tour.href = document.querySelector('nav a').href.split('?')[0]+'?from=guide&mode='+difficulty;
       tour.target = '_blank';
       tour.rel = 'noopener';
       const photo = document.createElement('img');

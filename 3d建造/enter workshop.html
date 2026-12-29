@@ -66,7 +66,6 @@
       <select id="variant" hidden aria-label="选择构件规格"></select>
       <button id="source" hidden>看实物</button>
       <button id="cancel" hidden>取消</button>
-      <button id="place" hidden>落位</button>
     </div>
     <button id="submit">交差 <span>→</span></button>
   </footer>
@@ -75,7 +74,7 @@
     <h2 id="modeTitle">选择建造模式</h2>
     <p class="commission">奉命营建蜀僖王陵。先看图纸，再动工。</p>
     <div class="choices">
-      <button id="easy"><strong>简单</strong><span>循着绿影建</span><small>按住构件，拖到绿色区域松手安放。</small><em id="easySave"></em></button>
+      <button id="easy"><strong>简单</strong><span>循着绿影建</span><small>按住左侧构件，拖到绿色虚影上松手。</small><em id="easySave"></em></button>
       <button id="medium"><strong>适中</strong><span>照着图纸建</span><small>自己找位置，靠近时构件会自动对齐。</small><em id="mediumSave"></em></button>
       <button id="hard"><strong>困难</strong><span>独当一面</span><small>一墙一凳，都由你亲手安放。交差时见分晓。</small><em id="hardSave"></em></button>
     </div>
@@ -105,8 +104,8 @@
     <p id="audio-status" hidden>部分声音暂不可用。</p>
   </dialog>
   <noscript>请启用 JavaScript 以进入三维工坊。</noscript>
-  <script src="render.js"></script><script src="enter-model.js"></script>
-  <script src="enter-plan.js"></script><script src="workshop-audio.js"></script><script src="collection.js"></script><script src="enter.js"></script><script src="onboarding.js"></script>
+  <script src="render.js?v=drag-20261229"></script><script src="enter-model.js"></script>
+  <script src="enter-plan.js"></script><script src="workshop-audio.js?v=nav2"></script><script src="collection.js"></script><script src="enter.js?v=drag-20261229"></script><script src="onboarding.js?v=drag-20261229"></script>
 </body>
 </html>
 

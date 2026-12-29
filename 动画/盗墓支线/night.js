@@ -10,7 +10,7 @@ document.body.style.setProperty('--fade',T.fade+'ms');
 for(const id of ['note','year','headline','discovery','remains','question','disclaimer'])$(id).textContent=C[id];
 for(const id of ['view','map','replay','skip'])$(id).textContent=L[id];
 $('retry').textContent=OPENING.retry;
-$('view').href=C.routes.tour;$('map').href=C.routes.map;
+$('view').href=C.routes.tour+'?from=story';$('map').href=C.routes.map;
 $('home').src=A.home;
 for(const id of ['hills','hall'])$(id).querySelector('img').src=A[id];
 for(const [label,url] of C.sources){const a=el('a',label,$('sources'));a.href=url;a.target='_blank';a.rel='noopener'}
@@ -30,6 +30,7 @@ function legend(text='',sub=''){
 }
 let introRun=0;
 function restart(){
+  try{history.replaceState(null,'')}catch{}
   stop();chosen=null;scene('intro');legend(C.title,C.time);play(knock||steps);
   const token=++introRun;
   Promise.race([$('home').decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>{
@@ -55,6 +56,7 @@ function advance(){
   }else talk(index+1);
 }
 function choose(){
+  try{history.replaceState(null,'')}catch{}
   stop();chosen=null;scene('choose');legend();
   const [person,line]=C.lines.at(-1);
   $('speaker').textContent=person;$('words').textContent=line;
@@ -75,6 +77,7 @@ function run(n){
   });
 }
 function page(i){
+  try{history.replaceState({outcome:C.paths.indexOf(chosen),evidence:i},'')}catch{}
   const doc=docs[i];$('full').href=$('evidence').src=doc.image;$('evidence').alt=doc.name;
   $('credit').hidden=!doc.source;$('credit').textContent=doc.source||'';$('credit').href=doc.source||'';
   $('caption').textContent=doc.caption||'';$('detail').textContent='';
@@ -108,5 +111,8 @@ $('music').onclick=()=>{
   else if(state==='shut')play(steps);
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)[music,steps,knock].forEach(a=>a?.pause())});
-restart();
+const prior=history.state;
+if(prior&&C.paths[prior.outcome]&&docs[prior.evidence]){
+  chosen=C.paths[prior.outcome];reveal();page(prior.evidence);
+}else restart();
 })();

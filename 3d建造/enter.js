@@ -4,6 +4,7 @@
   let P=WorkshopPlan,mode=null,key,variant=0;
   const labels={easy:'简单',medium:'适中',hard:'困难'},modes=$('modes');
   const easy=()=>mode==='easy';
+  const previews=greenPreviews();
   const icons={
     mode:'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',
     filter:'M3 4h18l-7 8v8l-4-2v-6z',back:'M15 4l-8 8 8 8',close:'M5 5l14 14M19 5L5 19',
@@ -53,14 +54,18 @@
     }catch{toast('无法读取暂存，原记录未修改')}
     return null;
   }
+  let changingMode=false;
   function pickMode(){
     pointer=null;$('options').hidden=true;
     for(const m of Object.keys(labels)){
       const saved=readSave(m);
       $(m+'Save').textContent=saved?.parts?.length?'继续建造'+' · '+saved.parts.length+' 件　→':'从荒地开始　→';
       $(m).onclick=()=>{
+        if(changingMode)return;
+        changingMode=true;
         document.body.classList.add('entering-workshop');
         setTimeout(()=>{
+          changingMode=false;
           startMode(m);
           document.body.classList.remove('entering-workshop');
           document.body.classList.add('workshop-ready');
@@ -76,6 +81,9 @@
     modes.close();
     if(m===mode)return;
     clearTimeout(noticeTimer);$('notice').textContent='';
+    // Reloading after a trip to the tomb must reopen the same saved difficulty.
+    const here=new URL(location.href);here.searchParams.set('resume',m);
+    try{history.replaceState(history.state,'',here.href)}catch{}
     mode=m;document.querySelector('nav a').href='../2 僖王陵/explore.html?from='+m;readPlan=false;key=storageKey(m);P=createWorkshopPlan(m);
     $('difficulty').textContent=labels[m]+' ▾';
     clear();undo.length=0;ghost=null;
@@ -189,11 +197,6 @@
       const dy=p.type==='walls'?1.5:['gate','flanks','doors','wings'].includes(p.type)?1.9:p.type==='stele'?1:0;
       v.x+=tile.width/2-sx;v.y+=tile.height/2-sy+dy*v.scale;
       const mask=R.draw(tile.getContext('2d'),[mesh],v,R.sunshine([mesh],440));
-      if(easy()){
-        const ctx=tile.getContext('2d');
-        ctx.globalCompositeOperation='source-atop';
-        ctx.fillStyle='rgba(60,225,130,.58)';ctx.fillRect(0,0,tile.width,tile.height);
-      }
       ghost={key,tile,scale,dy,mask};
     }
     const [x,y]=view.project(p.x,P.height(p)+lift,p.z);
@@ -216,13 +219,15 @@
   }
   function guides(){
     g.clearRect(0,0,width,height);
-    if(!placing||covered){ghost=null;return}
+    if(!placing||covered){ghost=null;previews.clear();return}
     const at=(x,z,y=0)=>view.project(x,P.height(over||{type:placing})+y,z);
     if(easy()){
       g.save();
-      for(const p of available(placing)){
+      const slots=available(placing).map(p=>({...p,r:turn??p.r}));
+      previews.draw(g,P,view,slots,pointer?.dragged?over:null);
+      for(const p of slots){
         const [w,d]=P.size(p);
-        const active=over&&P.distance(p,over)<.1;
+        const active=pointer?.dragged&&over&&P.distance(p,over)<.1;
         g.beginPath();
         for(const [i,[a,b]] of [[-1,-1],[1,-1],[1,1],[-1,1]].entries()){
           const xy=at(p.x+a*Math.max(.48,w),p.z+b*Math.max(.48,d),.05);
@@ -234,6 +239,7 @@
       }
       g.restore();
     }
+    if(easy())return;
     if(over)drawGhost(over);
     if(!over)return;
     if(P.free&&P.height(over)){
@@ -293,6 +299,8 @@
       return P.valid(p,[])?p:null;
     }
     const options=available(placing);
+    const visible=easy()&&previews.hit(x,y);
+    if(visible&&options.some(p=>P.distance(p,visible)<.01))return {...visible,r:turn??visible.r};
     const dist=p=>Math.hypot(...view.project(p.x,P.height(p),p.z).map((n,i)=>n-(i?y:x)));
     const near=options.sort((a,b)=>dist(a)-dist(b))[0];
     const fixed=P.fixed({type:placing});
@@ -304,15 +312,20 @@
           fixed&&Math.abs(Z-near.z)<(mount?1.9:1.35)&&Math.abs(X)<4.35)));
       if(reached)return {...near,r:turn??near.r};
       if(fixed)return null;
-    }else if(near&&(dist(near)<Math.max(compact()?16:25,view.scale*(fixed?2.15:.9))||
-      fixed&&Math.abs(X)<4.9&&Math.abs(Z)<14.5&&(['paving','walls'].includes(placing)||Math.abs(Z-near.z)<2.35))){
-      return {...near,r:turn??near.r};
+    }else if(near){
+      const slot=options.find(p=>{
+        const [a,b]=view.ground(x,y,P.height(p)+.05),[w,d]=P.size({...p,r:turn??p.r});
+        return Math.abs(a-p.x)<=Math.max(.48,w)+.16&&Math.abs(b-p.z)<=Math.max(.48,d)+.16;
+      });
+      if(slot)return {...slot,r:turn??slot.r};
+      if(dist(near)<Math.max(compact()?16:14,view.scale*.66))return {...near,r:turn??near.r};
     }
     if(fixed||(easy()&&near))return null;
     const p={type:placing,x:X,z:Z,r:turn??pieces[moving]?.r??0};
     return P.valid(p,pieces.filter((_,i)=>i!==moving))?p:null;
   }
   function clear(){
+    previews.clear();
     placing=null;over=null;turn=null;variant=0;moving=-1;selected=-1;covered=false;animation++;
   }
   function refresh(){
@@ -334,12 +347,12 @@
     if(easy())$('easy-percent').textContent=Math.round(100*a.ok.filter(Boolean).length/a.ok.length)+'%';
     $('reset').hidden=!pieces.length;
     $('blueprint').hidden=!!pieces.length||!!placing;
-    $('place').hidden=true;$('cancel').hidden=!current&&!covered;
+    $('cancel').hidden=!current&&!covered;
     $('cancel').textContent=covered?'剖开券顶':'取消';
     $('source').hidden=!current;
     $('source').textContent=evidence[current]?'看实物':'看图纸';
     $('variant').hidden=!(P.free&&placing&&P.variants[placing]);
-    $('hint').textContent=covered?'券顶已合上':placing?(over?'拖到绿色区域，松手安放':'拖到绿色区域'):current?P.names[current]:
+    $('hint').textContent=covered?'券顶已合上':placing?(easy()?'拖到绿色虚影上，松手安放':'拖动构件，松手安放'):current?P.names[current]:
       !pieces.length?'先从左侧选「石铺地」，铺好地面。':a?.score===100?'地宫已成，可以交差了。':'拖动空地转动沙盘 · 点击上方任务查看进度';
     if(!easy()&&!covered){
       $('hint').textContent=placing?(P.free?'点选位置 · R 旋转':'自行定位，点击放置'):current?P.names[current]:
@@ -393,11 +406,11 @@
     // New snap points supply the correct orientation unless R was used explicitly.
     if(easy()&&!quiet&&!over)toast('推荐位置已占用，可以另选空位或移开陈设');
     if(index<0&&scene.length===staticScene.length+pieces.length&&!scene.includes(null)){
-      refresh();queue();
+      refresh();guides();queue();
     }else sync();
   }
   function place(p){
-    if(!p||!P.valid(p,pieces.filter((_,i)=>i!==moving))){toast(easy()?'这里放不下，请拖到绿色区域':'此处无法放置');return}
+    if(!p||!P.valid(p,pieces.filter((_,i)=>i!==moving))){toast(easy()?'这里放不下，请拖到绿色虚影上':'此处无法放置');return}
     const list=pieces.slice();if(moving<0)list.push(p);else list[moving]=p;
     const before=easy()?P.assess(pieces):null,after=easy()?P.assess(list):null;
     commit(list);
@@ -487,6 +500,7 @@
   }
   function hit(x,y){const id=ids[Math.floor(y*ratio)*canvas.width+Math.floor(x*ratio)]-3;return id>=0&&id<pieces.length?id:-1}
   function floating(x,y){
+    if(easy())return !!previews.hit(x,y);
     if(!over||ghost?.p!==over)return false;
     const i=Math.floor((x-ghost.x)*ghost.scale),j=Math.floor((y-ghost.y)*ghost.scale);
     return i>=0&&i<ghost.tile.width&&j>=0&&j<ghost.tile.height&&ghost.mask[j*ghost.tile.width+i]===100;
@@ -494,10 +508,10 @@
   function choose(x,y){
     if(covered){clear();sync();return}
     if(placing){
+      if(easy())return toast('按住左侧构件，拖到绿色虚影上松手');
       const p=target(x,y);
-      if(easy()&&floating(x,y)&&(!p||!P.goals.some(t=>t.type===placing&&P.distance(t,p)<.01)))return place(over);
       if(p)return place(p);
-      toast(easy()?'这里放不下，请拖到绿色区域':P.free?'请把中心放在沙盘范围内':'此处无法放置，请核对图纸');return;
+      toast(easy()?'这里放不下，请拖到绿色虚影上':P.free?'请把中心放在沙盘范围内':'此处无法放置，请核对图纸');return;
     }
     const id=hit(x,y);
     clear();selected=id>=0?id:-1;sync();
@@ -552,7 +566,7 @@
       const drop=releaseTarget;
       if(drop)place(drop);
       else if(moving>=0){clear();sync();toast('未落位，已放回原处')}
-      else{over=easy()?available(placing)[0]||null:null;turn=null;refresh();guides();toast(easy()?'未落位，请拖到绿色区域':'未放置，请重新选择位置')}
+      else{over=easy()?available(placing)[0]||null:null;turn=null;refresh();guides();toast(easy()?'未落位，请拖到绿色虚影上':'未放置，请重新选择位置')}
     }else queue();
   }
   function cancelDrag(){pointer=null;clear();sync()}
@@ -601,7 +615,7 @@
     }
   }
   function help(){
-    const how=easy()?'从「石铺地」开始，拖到绿色区域松手安放。点上方任务可找到下一件。':
+    const how=easy()?'从「石铺地」开始，拖到绿色虚影上松手安放。点上方任务可找到下一件。':
       P.free?'选好构件后，点地面安放。门殿、石门、门侧墙和厢房可在底栏选规格。构件可重复使用，交差时再核对位置、朝向和数量。':
       '从「石铺地」开始。按图找准房间，再把构件拖到合适的位置。';
     dialog('营造指南','<p>先看平面图，沿墓门往里走，依次是甬道、前庭、中庭和棺室。</p><p>'+how+'</p>'+
@@ -686,7 +700,6 @@
   }
   $('cancel').onclick=cancelDrag;
   $('source').onclick=reference;
-  $('place').onclick=()=>{if(over)place(over)};
   $('blueprint').onclick=plans;
   $('switchMode').onclick=pickMode;
   $('resume').onclick=()=>modes.close();
@@ -716,7 +729,6 @@
     else if(k==='r')edit('rotate');
     else if(k==='m')edit('move');
     else if(k==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();edit('undo')}
-    else if(easy()&&k==='enter'&&over&&e.target===canvas)place(over);
   });
   addEventListener('resize',resize);
   rebuild();refresh();resize();pickMode();

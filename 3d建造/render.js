@@ -91,3 +91,48 @@ function createDioramaRenderer() {
   return {camera,sunshine,draw};
 }
 const Diorama=createDioramaRenderer();
+
+// Render each available slot once per camera pose. The visible pixels double as drop targets.
+function greenPreviews(){
+  let signature='',tiles=[];
+  function clear(){signature='';tiles=[]}
+  function draw(g,plan,view,slots,active){
+    const key=JSON.stringify([view.x,view.y,view.scale,view.a,view.c,view.s,slots]);
+    if(key!==signature){
+      tiles=slots.map(p=>{
+        const mesh=plan.mesh(p,100),data=mesh.data;
+        let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+        for(let i=0;i<data.length;i+=11)for(let j=i;j<i+9;j+=3){
+          const [x,y]=view.project(data[j],data[j+1],data[j+2]);
+          l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);
+        }
+        l=Math.floor(l)-2;t=Math.floor(t)-2;
+        const scale=Math.min(1.35,1400/Math.max(r-l+2,b-t+2));
+        const tile=document.createElement('canvas');
+        tile.width=Math.ceil((r-l+2)*scale);tile.height=Math.ceil((b-t+2)*scale);
+        const ctx=tile.getContext('2d');
+        const crop={...view,w:tile.width,h:tile.height,scale:view.scale*scale,x:(view.x-l)*scale,y:(view.y-t)*scale};
+        const mask=Diorama.draw(ctx,[mesh],crop,Diorama.sunshine([mesh],300));
+        ctx.globalCompositeOperation='source-atop';
+        ctx.fillStyle='rgba(42,255,137,.69)';ctx.fillRect(0,0,tile.width,tile.height);
+        return {p,tile,l,t,scale,mask};
+      });
+      signature=key;
+    }
+    g.save();
+    for(const {p,tile,l,t,scale} of tiles){
+      g.globalAlpha=active&&plan.distance(p,active)<.01?.82:.51;
+      g.drawImage(tile,l,t,tile.width/scale,tile.height/scale);
+    }
+    g.restore();
+  }
+  function hit(x,y){
+    for(let n=tiles.length-1;n>=0;n--){
+      const {p,tile,l,t,scale,mask}=tiles[n];
+      const i=Math.floor((x-l)*scale),j=Math.floor((y-t)*scale);
+      if(i>=0&&j>=0&&i<tile.width&&j<tile.height&&mask[j*tile.width+i]===100)return p;
+    }
+    return null;
+  }
+  return {draw,hit,clear};
+}
