@@ -54,7 +54,7 @@ window.WorkshopCollect = (() => {
     const detail=document.createElement('small');detail.textContent=card?(medalsHere.length?'成就 · '+medalsHere.map(e=>e.item.title).join('、')+' ｜ 点击查阅':'点击查阅'):medalsHere[0].item.text;
     copy.append(label,title,detail);box.append(thumb,copy);
     box.onclick=()=>{clearTimeout(timer);timer=0;box.hidden=true;openBook(titles.length===1?card?.item.id:undefined);showNotice()};
-    box.hidden=false;window.WorkshopAudio?.play(card?'card':'award');
+    box.hidden=false;window.WorkshopAudio?.play(medalsHere.length?'award':'card');
     timer=setTimeout(()=>{timer=0;box.hidden=true;showNotice()},2600);
   }
   const book=$('collection-book'), content=$('collection-content');

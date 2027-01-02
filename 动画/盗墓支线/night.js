@@ -2,9 +2,9 @@
 'use strict';
 const $=id=>document.getElementById(id), C=window.OLD,L=C.labels,A=C.assets,T=C.timing;
 const docs=[...C.documents,...Object.values(C.extra)].filter(x=>x?.image);
-const music=new Audio(A.music), steps=new Audio(A.steps),knock=A.knock?new Audio(A.knock):null;
-music.preload=steps.preload='none';music.volume=.11;steps.volume=.3;
-let state,chosen=null,index=0,letters=0,enabled=false,timer,typing;
+const music=new Audio(A.music), steps=new Audio(A.steps),knock=new Audio(A.knock||A.steps);
+music.preload=steps.preload='none';music.volume=.36;steps.volume=.3;knock.volume=.6;knock.preload='none';
+let state,chosen=null,index=0,letters=0,enabled=Soundscape.enabled(),timer,typing;
 const el=(tag,txt,parent)=>{const n=document.createElement(tag);n.textContent=txt;parent.append(n);return n};
 document.body.style.setProperty('--fade',T.fade+'ms');
 for(const id of ['note','year','headline','discovery','remains','question','disclaimer'])$(id).textContent=C[id];
@@ -15,7 +15,7 @@ $('home').src=A.home;
 for(const id of ['hills','hall'])$(id).querySelector('img').src=A[id];
 for(const [label,url] of C.sources){const a=el('a',label,$('sources'));a.href=url;a.target='_blank';a.rel='noopener'}
 for(let i=0;i<23;i++){const p=el('i','',$('dust'));p.style.cssText='left:'+Math.random()*94+'%;animation-delay:-'+Math.random()*10+'s'}
-function stop(){clearTimeout(timer);clearTimeout(typing);[music,steps,knock].forEach(a=>a?.pause())}
+function stop(){Soundscape.hush();clearTimeout(timer);clearTimeout(typing);[music,steps,knock].forEach(a=>a?.pause())}
 function play(a){if(enabled&&a&&!document.hidden){a.currentTime=0;a.play().catch(()=>{})}}
 function scene(name){
   state=name;$('stage').className=name;
@@ -53,7 +53,7 @@ function advance(){
   if(letters<text.length){
     clearTimeout(typing);$('words').textContent=text;letters=text.length;
     if(index===C.lines.length-1)choose();
-  }else talk(index+1);
+  }else{talk(index+1);if(enabled)Soundscape.cue('tool',.15)}
 }
 function choose(){
   try{history.replaceState(null,'')}catch{}
@@ -64,12 +64,12 @@ function choose(){
 let shotRun=0;
 function run(n){
   const shot=chosen.shots[n];
-  if(!shot){stop();scene('end');legend(chosen.ending);timer=setTimeout(reveal,T.ending);return}
+  if(!shot){stop();if(enabled&&chosen===C.paths[1])Soundscape.cue('award',.26);scene('end');legend(chosen.ending);timer=setTimeout(reveal,T.ending);return}
   const [name,ms,words,sub]=shot;
   $('stage').style.setProperty('--shot',ms+'ms');scene(name);legend(words,sub);
   if(name==='shut')play(steps);
-  if(name==='hills'){steps.pause();play(music)}
-  if(name==='dark')music.pause();
+  if(name==='hills'){steps.pause();music.volume=0;play(music);Soundscape.fade(music,.36,620)}
+  if(name==='dark')Soundscape.fade(music,0,280);
   const image=$(name)?.querySelector('img');
   const token=++shotRun;
   Promise.race([image?.decode().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>{
@@ -93,7 +93,7 @@ function page(i){
 function reveal(){
   stop();scene('archive');$('outcome').textContent=chosen.ending;page(0);$('archive').scrollTop=0;
 }
-docs.forEach((d,i)=>el('button',d.name,$('tabs')).onclick=()=>page(i));
+docs.forEach((d,i)=>el('button',d.name,$('tabs')).onclick=()=>{if(enabled)Soundscape.cue('paper',.43);page(i)});
 ['take','refuse'].forEach((id,i)=>{
   $(id).textContent=C.paths[i].choice;
   $(id).onclick=()=>{chosen=C.paths[i];run(0)};
@@ -102,15 +102,23 @@ $('stage').onclick=e=>{if(!e.target.closest('button'))advance()};
 document.addEventListener('keydown',e=>{if(!e.repeat&&['Enter',' '].includes(e.key)&&!e.target.closest('a,button')){e.preventDefault();advance()}});
 $('skip').onclick=()=>chosen?reveal():choose();
 $('retry').onclick=choose;$('replay').onclick=restart;
-$('music').textContent=L.music[0];
+$('music').textContent=L.music[+enabled];$('music').setAttribute('aria-pressed',enabled);
+document.addEventListener('pointerdown',e=>{
+  if(enabled&&state==='intro'&&knock.paused&&!knock.ended&&!e.target.closest('button,a'))play(knock);
+},{once:true});
 $('music').onclick=()=>{
-  enabled=!enabled;$('music').textContent=L.music[+enabled];$('music').setAttribute('aria-pressed',enabled);
+  enabled=!enabled;Soundscape.remember(enabled);Soundscape.hush();$('music').textContent=L.music[+enabled];$('music').setAttribute('aria-pressed',enabled);
   if(!enabled)[music,steps,knock].forEach(a=>a?.pause());
   else if(state==='intro')play(knock||steps);
   else if(state==='hills'||state==='hall')play(music);
   else if(state==='shut')play(steps);
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)[music,steps,knock].forEach(a=>a?.pause())});
+function pauseSounds(){[music,steps,knock].forEach(a=>a?.pause())}
+addEventListener('pagehide',pauseSounds);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)pauseSounds();
+  else if(enabled&&['hills','hall'].includes(state)&&!music.ended)music.play().catch(()=>{});
+});
 const prior=history.state;
 if(prior&&C.paths[prior.outcome]&&docs[prior.evidence]){
   chosen=C.paths[prior.outcome];reveal();page(prior.evidence);

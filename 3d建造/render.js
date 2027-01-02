@@ -114,14 +114,15 @@ function greenPreviews(){
         const crop={...view,w:tile.width,h:tile.height,scale:view.scale*scale,x:(view.x-l)*scale,y:(view.y-t)*scale};
         const mask=Diorama.draw(ctx,[mesh],crop,Diorama.sunshine([mesh],300));
         ctx.globalCompositeOperation='source-atop';
-        ctx.fillStyle='rgba(42,255,137,.69)';ctx.fillRect(0,0,tile.width,tile.height);
+        ctx.fillStyle='rgba(96,218,158,.62)';ctx.fillRect(0,0,tile.width,tile.height);
         return {p,tile,l,t,scale,mask};
       });
       signature=key;
     }
     g.save();
     for(const {p,tile,l,t,scale} of tiles){
-      g.globalAlpha=active&&plan.distance(p,active)<.01?.82:.51;
+      const locked=active&&plan.distance(p,active)<.01;
+      g.globalAlpha=locked ? .84 : active ? .20 : .39;
       g.drawImage(tile,l,t,tile.width/scale,tile.height/scale);
     }
     g.restore();

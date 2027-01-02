@@ -7,7 +7,7 @@ window.OPENING = {
     inscription:'../2 僖王陵/2 前庭 前殿/碑文.jpeg',
     plan:'../3d建造/地宫平面图.jpg',
     section:'../3d建造/地宫剖面图.jpg',
-    music:'音效/清平乐（关大洲）.mp3', steps:'../2 僖王陵/音效/脚步声.mp3'
+    music:'../soundscape/court.wav', steps:'../2 僖王陵/音效/脚步声.mp3'
   },
   workshop:'../3d建造/enter%20workshop.html',
   map:'../1 地图页/map.html',
@@ -22,7 +22,7 @@ window.OPENING = {
   timing:{filmRate:1.8, character:.055, unroll:.84, fade:.85, defeat:1.2},
   // 第三个字段只用于演出，可选 steps、scroll、choice。
   dialogue:[
-    ['旁白','蜀王薨逝的消息传到不久，官府便开始征调营陵的匠人。今日，一名官差找到了我。'],
+    ['旁白','蜀王薨逝的消息传来不久，官府便开始征调营陵的匠人。今日，一名官差找到了我。'],
     ['官差','你就是这里的匠人？','steps'],
     ['我','是。大人找我有事？'],
     ['官差','奉命营建蜀王陵。图样已经备好，你先看看。'],

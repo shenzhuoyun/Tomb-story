@@ -56,7 +56,7 @@
   }
   let changingMode=false;
   function pickMode(){
-    pointer=null;$('options').hidden=true;
+    pointer=null;carry.hidden=true;$('options').hidden=true;
     for(const m of Object.keys(labels)){
       const saved=readSave(m);
       $(m+'Save').textContent=saved?.parts?.length?'继续建造'+' · '+saved.parts.length+' 件　→':'从荒地开始　→';
@@ -84,6 +84,7 @@
     // Reloading after a trip to the tomb must reopen the same saved difficulty.
     const here=new URL(location.href);here.searchParams.set('resume',m);
     try{history.replaceState(history.state,'',here.href)}catch{}
+    try{localStorage.setItem('ming.lastMode',m)}catch{}
     mode=m;document.querySelector('nav a').href='../2 僖王陵/explore.html?from='+m;readPlan=false;key=storageKey(m);P=createWorkshopPlan(m);
     $('difficulty').textContent=labels[m]+' ▾';
     clear();undo.length=0;ghost=null;
@@ -118,7 +119,7 @@
     const spanX=9.6*side+28.8*along,spanY=(9.6*along+28.8*side)*Math.sin(tilt)+6.6*Math.cos(tilt);
     const left=$('shelf').getBoundingClientRect().right,right=compact()?39:82;
     const k=Math.min((width-left-right)*.92/spanX,height*.72/spanY)*zoom*scale;
-    return R.camera(w,h,angle,tilt,k,(width+left-right)*scale/2,h*.495+k*(pieces.length?1.6:-.5)*Math.cos(tilt));
+    return R.camera(w,h,angle,tilt,k,(width+left-right)*scale/2,h*.495+k*(easy()||pieces.length?1.6:-.5)*Math.cos(tilt));
   }
   const cache=new WeakMap();
   let topSection=false;
@@ -217,6 +218,29 @@
     overlay.width=width*d;overlay.height=height*d;g.setTransform(d,0,0,d,0,0);
     epoch++;render(true);render();
   }
+  // Keep the handle on a separate layer so a still-frame repaint never erases it.
+  const carry=document.createElement('div'),sample=document.createElement('canvas'),cue=document.createElement('span');
+  carry.id='drag-handle';carry.hidden=true;carry.setAttribute('aria-hidden','true');
+  carry.append(sample,cue);document.body.append(carry);
+  function hold(e,slot){
+    if(carry.hidden){
+      const icon=buttons[placing].querySelector('canvas');
+      sample.width=icon.width;sample.height=icon.height;
+      sample.getContext('2d').drawImage(icon,0,0);
+      carry.hidden=false;cue.textContent='';
+    }
+    const x=e.clientX,y=e.clientY;
+    carry.style.transform='translate3d('+x+'px,'+y+'px,0)';
+    carry.style.setProperty('--shift',Math.max(84-x,Math.min(0,width-x-84))+'px');
+    carry.classList.toggle('below',y<98);
+    carry.classList.toggle('locked',!!slot);
+    const label=slot&&P.goals.find(t=>t.type===placing&&P.distance(t,slot)<.01)?.label;
+    const words=slot?(label||P.names[placing])+' · 松手安放':P.names[placing];
+    if(cue.textContent!==words){
+      cue.textContent=words;
+      $('goal').textContent=label||'安放'+P.names[placing];
+    }
+  }
   function guides(){
     g.clearRect(0,0,width,height);
     if(!placing||covered){ghost=null;previews.clear();return}
@@ -224,18 +248,24 @@
     if(easy()){
       g.save();
       const slots=available(placing).map(p=>({...p,r:turn??p.r}));
-      previews.draw(g,P,view,slots,pointer?.dragged?over:null);
+      previews.draw(g,P,view,slots,pointer?.dragged&&!pointer.orbit?over:null);
       for(const p of slots){
         const [w,d]=P.size(p);
-        const active=pointer?.dragged&&over&&P.distance(p,over)<.1;
+        const active=pointer?.dragged&&!pointer.orbit&&over&&P.distance(p,over)<.1;
         g.beginPath();
         for(const [i,[a,b]] of [[-1,-1],[1,-1],[1,1],[-1,1]].entries()){
           const xy=at(p.x+a*Math.max(.48,w),p.z+b*Math.max(.48,d),.05);
           if(i)g.lineTo(...xy);else g.moveTo(...xy);
         }
-        g.closePath();g.lineWidth=active?3:2;
-        g.strokeStyle='#92ffbc';g.fillStyle=active?'#49e89385':'#4aca875e';
-        g.shadowColor='#41ef87';g.shadowBlur=7;g.fill();g.stroke();
+        g.closePath();g.lineWidth=active?1.9:1.15;
+        g.strokeStyle=active?'#e2ffe2':'#98d9b3';g.fillStyle=active?'#7ad69b36':'#71cca016';
+        g.setLineDash(active?[]:[5,4]);g.fill();g.stroke();
+        if(slots.length>1){
+          const [x,y]=view.project(p.x,P.height(p),p.z);
+          g.beginPath();g.arc(x,y,active?4.5:3,0,Math.PI*2);
+          g.fillStyle=active?'#fff6d7':'#c0f3d2';g.strokeStyle='#285b49';g.lineWidth=1;
+          g.setLineDash([]);g.fill();g.stroke();
+        }
       }
       g.restore();
     }
@@ -261,6 +291,13 @@
   const ease=t=>t*t*(3-2*t);
   function settle(p){
     if(reduced)return;
+    if(easy()&&!['doors','lotus'].includes(p.type)){
+      // The ghost was already at the correct height. Seat it without a second jump.
+      const [x,y]=camera(1).project(p.x,P.height(p),p.z);
+      const ring=document.createElement('i');
+      ring.className='seat-ring';ring.style.left=x+'px';ring.style.top=y+'px';
+      document.body.append(ring);setTimeout(()=>ring.remove(),550);return;
+    }
     const index=pieces.indexOf(p);
     if(index<0)return;
     const id=index+3,slot=staticScene.length+index;
@@ -299,10 +336,22 @@
       return P.valid(p,[])?p:null;
     }
     const options=available(placing);
-    const visible=easy()&&previews.hit(x,y);
-    if(visible&&options.some(p=>P.distance(p,visible)<.01))return {...visible,r:turn??visible.r};
     const dist=p=>Math.hypot(...view.project(p.x,P.height(p),p.z).map((n,i)=>n-(i?y:x)));
     const near=options.sort((a,b)=>dist(a)-dist(b))[0];
+    if(easy()&&near){
+      // A base point must remain reachable even behind another eave at a low angle.
+      const snap=p=>({...p,r:turn??p.r});
+      const radius=Math.max(10,view.scale*.44);
+      const held=pointer?.target;
+      const staying=held&&options.some(p=>P.distance(p,held)<.01);
+      if(dist(near)<=radius){
+        if(staying&&dist(held)-dist(near)<Math.min(3,dist(near)))return snap(held);
+        return snap(near);
+      }
+      if(staying&&dist(held)<Math.max(16,view.scale*.76))return snap(held);
+      const visible=previews.hit(x,y);
+      if(visible&&visible.type===placing&&options.some(p=>P.distance(p,visible)<.01))return snap(visible);
+    }
     const fixed=P.fixed({type:placing});
     if(mode==='medium'){
       const onBase=Math.abs(X)<4.8&&Math.abs(Z)<14.35;
@@ -325,7 +374,7 @@
     return P.valid(p,pieces.filter((_,i)=>i!==moving))?p:null;
   }
   function clear(){
-    previews.clear();
+    previews.clear();carry.hidden=true;
     placing=null;over=null;turn=null;variant=0;moving=-1;selected=-1;covered=false;animation++;
   }
   function refresh(){
@@ -357,6 +406,13 @@
     if(!easy()&&!covered){
       $('hint').textContent=placing?(P.free?'点选位置 · R 旋转':'自行定位，点击放置'):current?P.names[current]:
         P.free?'参照图纸摆放 · 完工后交差':pieces.length?'参照图纸建造 · 拖动空地转动沙盘':'先铺地，再按图纸找到各构件的位置';
+    }
+    if(easy()&&!current&&!covered&&pieces.length&&a.score!==100){
+      const next=P.goals[a.ok.indexOf(false)];
+      if(next){
+        const full=pieces.filter(p=>p.type===next.type).length>=count(next.type);
+        $('hint').textContent='下一步 · '+next.label+(full?'　检查「'+P.names[next.type]+'」的位置和方向':'　从左侧拖出「'+P.names[next.type]+'」');
+      }
     }
     if(!current&&!covered&&!pieces.length){
       $('hint').textContent=!readPlan?'先看图纸，也可点右上角「查看实景」。':P.free?'从左侧挑选构件，拖到沙盘上。':'按住左侧「石铺地」，拖到沙盘上。';
@@ -526,7 +582,10 @@
     const dx=e.clientX-p.x,dy=e.clientY-p.y;
     if(!p.dragged&&Math.hypot(dx,dy)>6){
       p.dragged=true;
-      if(p.type)begin(p.type,-1,true);
+      if(p.type){
+        if(easy()&&placing===p.type&&moving===-1){over=null}
+        else begin(p.type,-1,true);
+      }
       else if(!covered&&p.hit>=0&&!placing&&P.rotatable(pieces[p.hit])&&!(P.free&&pieces[p.hit].type==='paving'&&selected!==p.hit)){
         const part=pieces[p.hit];
         if(P.free){
@@ -543,14 +602,19 @@
     }else if(placing){
       const result=target(e.clientX,e.clientY);
       p.target=result;
-      const changed=!!over!==!!result||over?.index!==result?.index||over?.r!==result?.r||(!P.fixed({type:placing})&&result?.z!==over?.z&&P.goals.some(t=>t.type===placing&&(t.z===result?.z||t.z===over?.z)));
+      const changed=!!over!==!!result||over?.index!==result?.index||over?.r!==result?.r||(easy()&&over?.x!==result?.x)||(!P.fixed({type:placing})&&result?.z!==over?.z&&P.goals.some(t=>t.type===placing&&(t.z===result?.z||t.z===over?.z)));
       over=result;
+      if(easy()){
+        hold(e,result);
+        if(changed||!p.painted){
+          p.painted=true;
+          $('hint').textContent=result?'已对齐 · 松手安放':'拖到绿色虚影上';
+          guides();
+        }
+        return;
+      }
       if(changed)refresh();
       guides();
-      if(easy()&&!result){
-        const icon=buttons[placing]?.querySelector('canvas');
-        if(icon){g.save();g.globalAlpha=.85;g.drawImage(icon,e.clientX-45,e.clientY-64,90,74);g.restore()}
-      }
       return;
     }
     queue(true);
@@ -558,7 +622,7 @@
   function release(e){
     const p=pointer;if(!p||p.id!==e.pointerId)return;
     const releaseTarget=p.dragged&&!p.orbit&&placing?target(e.clientX,e.clientY):null;
-    pointer=null;
+    pointer=null;carry.hidden=true;
     if(!p.dragged){
       if(p.type)begin(p.type);
       else choose(e.clientX,e.clientY);
@@ -570,6 +634,8 @@
     }else queue();
   }
   function cancelDrag(){pointer=null;clear();sync()}
+  window.addEventListener('blur',()=>{if(pointer)cancelDrag()});
+  document.addEventListener('lostpointercapture',e=>{if(pointer?.id===e.pointerId)cancelDrag()});
   canvas.onpointerdown=e=>{
     if(e.button!==0||pointer)return;
     $('options').hidden=true;
@@ -680,7 +746,7 @@
     const passed=a.score>=a.passMark;
     const copy={'营陵巧匠':'监工收起图纸，笑道：「好手艺！这座地宫，准予交差。」','顺利交差':'监工在工册上落了印。「辛苦了，今日便可交差。」','继续营建':'监工在图上圈出了下一步。再得 '+(a.passMark-a.score)+' 分就能交差。'};
     dialog(a.ending,'<div class="score">'+a.score+' / 100</div><canvas id="built"></canvas>'+copy[a.ending]+
-      (a.issues.length?'<details'+(passed?'':' open')+'><summary>'+(passed?'精进建议':'下一步')+' · '+a.issues.length+' 项</summary><div class="review">'+a.issues.join('<br>')+'</div></details>':'')+WorkshopCollect.summary(),
+      (a.issues.length?'<details'+(passed?'':' open')+'><summary>'+(passed?'精进建议':'下一步')+' · '+a.issues.length+' 项</summary><div class="review">'+a.issues.join('<br>')+'</div></details>':'')+WorkshopCollect.summary()+'<p class="afterword">选「继续人生」，看看多年后谁会来敲门。</p>',
       [[passed?'继续完善':'继续建造',()=>{}],['前往地图',()=>window.MapTransition.go(document.querySelector('a.back').href)],['查看实景',()=>WorkshopAudio.navigate(document.querySelector('nav a').href)],['继续人生',()=>WorkshopAudio.navigate('../动画/盗墓支线/index.html'),true]]);
     const snap=$('built');snap.width=680;snap.height=345;snap.style.width='100%';
     const shot=snap.getContext('2d'),assembly=scene,lighting=light;

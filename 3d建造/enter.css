@@ -191,3 +191,20 @@ footer{left:calc(var(--edge) + 2.1vw);align-items:center;gap:8px}
  .tour-demo span{animation:invitePlan 1.8s ease-in-out 3}
 }
 @keyframes tourIn{from{transform:scale(1.13);opacity:.55}to{transform:scale(1);opacity:1}}
+
+#drag-handle{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:150;will-change:transform}
+#drag-handle canvas{position:absolute;left:-45px;width:90px;bottom:12px;filter:drop-shadow(0 6px 6px #00191980);transition:opacity .14s,transform .14s;transform-origin:50% 100%}
+#drag-handle:before{content:'';position:absolute;inset:-4px;border-radius:50%;background:#fffbdf;border:1px solid #175139;box-shadow:0 0 0 3px #10352e55}
+#drag-handle span{position:absolute;left:var(--shift);transform:translateX(-50%);top:16px;background:#102e2def;color:#fff5df;border:1px solid #bbd2b474;white-space:nowrap;font:14px/1.4 var(--serif);letter-spacing:.05em;border-radius:6px;padding:5px 11px;transition:background .15s}
+#drag-handle.locked canvas{opacity:0;transform:translateY(8px) scale(.55)}
+#drag-handle.locked span{background:#daefd9;color:#143f35;top:auto;bottom:26px}
+#drag-handle.below canvas{bottom:auto;top:13px}
+#drag-handle.below span{top:86px;bottom:auto}
+#drag-handle.below.locked span{top:18px}
+.seat-ring{position:fixed;width:48px;height:22px;pointer-events:none;border:1.5px solid #d4f7cb;border-radius:50%;translate:-50% -50%;animation:seat .5s ease-out forwards}
+@keyframes seat{from{scale:.4;opacity:1}to{scale:1.65;opacity:0}}
+.afterword{font:15px/1.6 var(--serif);color:#c4dfcd;margin:14px 0 0}
+@media(prefers-reduced-motion:reduce){#drag-handle canvas,#drag-handle span{transition:none}}
+
+body:has(#drag-handle:not([hidden])) #collection-toast{opacity:0!important;pointer-events:none}
+#drag-handle span{max-width:min(230px,70vw);overflow:hidden;text-overflow:ellipsis}

@@ -85,3 +85,8 @@
 .entry-flash-image{display:block;width:auto;height:auto;max-width:min(68vw,900px);max-height:76vh;object-fit:contain;opacity:.96;filter:none;box-shadow:0 0 70px #000a}
 @media(max-width:700px){.depth-hint{bottom:226px;left:50%;font-size:13px}.corridor-wing{filter:brightness(.58) saturate(.68) sepia(.08) blur(11px);opacity:.62}}
 @media(prefers-reduced-motion:reduce){.room-content{animation:none;transform:scale(1.025)}.travel-curtain,.ending-reveal{transition-duration:.2s!important}.hotspot{animation:none}}
+
+.scene-clue{position:absolute;margin-top:7px;max-width:85vw;font:15px/1.6 KaiTi,"楷体",serif;letter-spacing:.06em;color:#f6dfab;text-shadow:0 1px 3px #000,0 1px 9px #000;opacity:0;transform:translateY(4px);transition:opacity .6s,transform .6s;pointer-events:none}
+.scene-clue.seen,.topbar:hover .scene-clue{opacity:1;transform:none}
+@media(max-width:850px),(max-height:510px){.scene-clue{display:none}}
+@media(prefers-reduced-motion:reduce){.scene-clue{transition:none}}

@@ -187,3 +187,21 @@ body.leaving{opacity:0;transition:opacity .9s ease;pointer-events:none}
 
 #leaveStory{padding:.6em;border-left:1px solid #ead2a966}
 @media(max-width:560px){nav:has(#leaveStory:not([hidden])){font-size:12px;right:1%}nav:has(#leaveStory:not([hidden])) button{padding-inline:.55em}}
+
+.film-progress{position:fixed;bottom:max(16px,2.4vh);left:50%;transform:translateX(-50%);width:min(22vw,300px);display:flex;gap:5px;pointer-events:none;z-index:5}
+.film-progress i{height:2px;background:#fff2d12b}
+.film-progress i:before{content:'';display:block;height:100%;transform:scaleX(var(--read,0));transform-origin:left;background:#e6c38ca6}
+.film-progress[hidden],.story-prompt{display:none}
+#dialogue.waiting .story-prompt{display:block;position:absolute;right:7%;top:1.55em;color:#76513b;font-size:.61em;letter-spacing:.14em;line-height:1.4}
+#music[aria-pressed="true"]{color:#ffe5ab}
+@media(max-height:510px){#dialogue.waiting .story-prompt{top:1em;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.film-progress{display:none}}
+
+@media(prefers-reduced-motion:no-preference){
+  #music.invite{animation:invite-sound 2.6s ease-in-out 2}
+  @keyframes invite-sound{50%{color:#ffe5ab;text-shadow:0 0 10px #dda558,0 0 22px #ae602c}}
+}
+
+#court.preparing *{animation-play-state:paused!important}
+#court.preparing:after{content:'画卷将启';position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);letter-spacing:.42em;font-size:16px;color:#f6e2bc;text-shadow:0 2px 12px #220e08;opacity:0;animation:folio-wait .45s .85s forwards}
+@keyframes folio-wait{to{opacity:.85}}

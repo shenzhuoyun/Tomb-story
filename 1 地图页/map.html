@@ -85,8 +85,10 @@
       @keyframes mapArrival{0%,12%{opacity:1}100%{opacity:0;visibility:hidden}}
     }
     @media(max-width:700px){body.map-exploring .tomb-list{width:calc(100vw - 28px);left:14px;top:auto;bottom:14px;max-height:32dvh}body.map-exploring .legend{display:none}}
+    #nextRoute a{color:#e3c78d;text-decoration:none;border-bottom:1px solid #bb9e646b;padding-block:4px}
+    #nextRoute a:hover,#nextRoute a:focus-visible{color:#fff2d2;border-color:currentColor}
   </style>
-<script src="../media.js"></script></head>
+<script src="../soundscape/score.js"></script><script src="../media.js"></script></head>
 <body>
   <div id="container" aria-label="成都明蜀王陵遗址地图"></div>
   <div class="map-wash"></div>
@@ -107,9 +109,9 @@
       <button class="action" id="openStory" type="button">剧情回顾</button>
       <a class="action" href="../0 开篇介绍/蜀王世系图.html">蜀王世系图</a>
     </nav>
-    <div class="panel-foot" style="font:15px KaiTi,serif;letter-spacing:.05em">推荐路线　营陵工坊 → 交差 → 继续人生 → 实景探访</div>
+    <div id="nextRoute" class="panel-foot" style="font:15px/1.6 KaiTi,serif;letter-spacing:.05em;color:#c5b490">推荐路线　营陵工坊 → 交差 → 继续人生 → 实景探访</div>
   </div>
-  <div class="map-controls"><button class="map-control" id="focusCore">核心陵区</button><button class="map-control" id="showAll">查看全域</button><button class="map-control map-music-control" id="mapMusicToggle" type="button" aria-pressed="false">音乐：播放</button></div><audio id="mapMusic" src="../2 僖王陵/音效/清平乐（关大洲）.mp3" preload="none" loop></audio>
+  <div class="map-controls"><button class="map-control" id="focusCore">核心陵区</button><button class="map-control" id="showAll">查看全域</button><button class="map-control map-music-control" id="mapMusicToggle" type="button" aria-pressed="false">音乐：播放</button></div><audio id="mapMusic" src="../soundscape/map.wav" preload="none" loop></audio>
   <div class="legend"><div class="legend-item"><i class="legend-dot featured"></i>可进入探索</div><div class="legend-item"><i class="legend-dot"></i>陵墓遗址</div></div>
   <div class="catalog-backdrop" id="catalogBackdrop" role="dialog" aria-modal="true" aria-labelledby="catalogTitle">
     <section class="catalog"><div class="catalog-head"><h2 id="catalogTitle">文物图鉴 · 明蜀王陵博物馆藏品</h2><button class="catalog-close" id="closeCatalog">关闭</button></div>
@@ -183,13 +185,35 @@
   <script>
     (()=>{
       const music=document.querySelector('#mapMusic'),toggle=document.querySelector('#mapMusicToggle');
-      music.volume=.125;
-      let playing=false;
-      const sync=()=>{playing=!music.paused;toggle.textContent=playing?'音乐：关闭':'音乐：播放';toggle.setAttribute('aria-pressed',String(playing))};
-      const start=()=>music.play().then(sync).catch(sync);
-      toggle.addEventListener('click',()=>playing?(music.pause(),sync()):start());
+      let enabled=Soundscape.enabled(),pending=false;
+      music.volume=0;
+      function sync(){
+        const playing=enabled&&!music.paused;
+        toggle.textContent=playing?'音乐：关闭':'音乐：播放';
+        toggle.setAttribute('aria-pressed',String(playing));
+      }
+      function start(){
+        if(!enabled||document.hidden||pending)return;
+        pending=true;
+        music.play().then(()=>{
+          if(enabled&&!document.hidden)Soundscape.fade(music,.24,850);
+          else music.pause();
+        }).catch(()=>{}).finally(()=>{pending=false;sync()});
+      }
+      toggle.addEventListener('click',()=>{
+        enabled=!enabled||music.paused;
+        Soundscape.remember(enabled);
+        if(enabled)start();else Soundscape.fade(music,0,300);
+        sync();
+      });
+      function unlock(e){if(music.paused&&!e.target.closest?.('#mapMusicToggle'))start()}
+      document.addEventListener('pointerdown',unlock);
+      document.addEventListener('keydown',unlock);
+      function suspend(){music.pause();music.volume=0;sync()}
+      document.addEventListener('visibilitychange',()=>document.hidden?suspend():start());
+      addEventListener('pagehide',suspend);
+      addEventListener('pageshow',()=>{enabled=Soundscape.enabled();start()});
       start();
-      document.addEventListener('pointerdown',event=>{if(!playing&&!event.target.closest('#mapMusicToggle'))start()},{once:true});
     })();
   </script>
   <script defer id="mapSdk" src="https://webapi.amap.com/maps?v=2.0&key=213b807c452381b658fa911c27be6245&plugin=AMap.DistrictSearch"></script>
@@ -236,7 +260,7 @@
         const marker=new AMap.Marker({position:[tomb.lng,tomb.lat],content:`<div class="map-point" data-id="${tomb.id}" title="${tomb.name}"><i class="${cls}"></i><span class="map-point-label">${tomb.name}</span></div>`,anchor:'center',zIndex:tomb.type==='explore'?120:100,offset:new AMap.Pixel(0,0)});
         marker.on('click',()=>openTombIntro(tomb));markers.push(marker);
       });
-      map.add(markers);mapReady=true;focusControls.forEach(b=>b.hidden=false);
+      map.add(markers);mapReady=true;clearTimeout(lateMap);listTitle.textContent='遗址目录';focusControls.forEach(b=>b.hidden=false);
       map.on('zoomend',()=>{
         const spread=map.getZoom()<13.5;
         markers.forEach((marker,i)=>marker.setOffset(spread&&i<3?new AMap.Pixel([-34,0,34][i],i===1?10:-10):new AMap.Pixel(0,0)));
@@ -257,6 +281,10 @@
     }
     }
     const sdk=document.getElementById('mapSdk');
+    const listTitle=document.querySelector('.tomb-list-title');
+    const lateMap=setTimeout(()=>{
+      if(!mapReady)listTitle.textContent='可直接从目录选择遗址';
+    },3600);
     if(window.AMap)loadMap();else sdk.addEventListener('load',loadMap,{once:true});
     const backdrop=document.querySelector('#catalogBackdrop');
     document.querySelector('#openCatalog').addEventListener('click',()=>{
@@ -318,6 +346,35 @@
     </div>
   </dialog>
   <script>
+    const nextRoute=document.getElementById('nextRoute');
+    const firstRoute=nextRoute.textContent;
+    function updateRoute(){
+      nextRoute.textContent=firstRoute;
+      try{
+        const names={easy:'简单',medium:'适中',hard:'困难'};
+        const last=localStorage.getItem('ming.lastMode');
+        const saved=Object.keys(names).map(mode=>{
+          const game=JSON.parse(localStorage.getItem('shu-xi.enter-workshop.v3.'+mode));
+          return {mode,game};
+        }).filter(({game})=>Array.isArray(game?.parts)&&(game.parts.length||game.result));
+        const active=saved.find(v=>v.mode===last)||(saved.length===1?saved[0]:null);
+        if(!active)return;
+        const {mode,game}=active,link=document.createElement('a');
+        if(game.result){
+          nextRoute.textContent='地宫已交差　';
+          link.textContent='继续人生 · 陵寝旧事 →';
+          link.href='../动画/盗墓支线/index.html';
+        }else{
+          nextRoute.textContent=names[mode]+'模式 · 已放置 '+game.parts.length+' 件　';
+          link.textContent='继续建造 →';
+          link.href='../3d建造/enter%20workshop.html?resume='+mode;
+        }
+        nextRoute.append(link);
+      }catch{}
+    }
+    updateRoute();
+    addEventListener('pageshow',updateRoute);
+    addEventListener('storage',updateRoute);
     const storyMenu=document.getElementById('storyMenu');
     document.getElementById('openStory').onclick=()=>{
       let unlocked=false;

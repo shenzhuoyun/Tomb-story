@@ -22,7 +22,7 @@
   let previousFrameTime = 0;
   let footstepStopTimer = 0;
   let stickPointer = null;
-  let audioEnabled = true;
+  let audioEnabled = Soundscape.enabled();
   let audioContext = null;
   let roomToneGain = null;
   const footstepClip = new Audio(encodeURI(window.TOUR?.footstepSrc || '音效/脚步声.mp3'));
@@ -41,7 +41,28 @@
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+  // A question connects each photograph to an object on the building table.
+  const prompts = {
+    '八字墙 · 墓门':'走近墓门，看看两侧的墙怎样向外展开。',
+    '前庭 · 前殿':'开篇读到的圹志就在这一进，点按光点细看。',
+    '正庭 · 正殿':'抬头看檐角，能分清哪些是石雕吗？',
+    '中庭':window.TOUR.title==='僖王陵'?'找一找，红砂石宝座上的龙纹藏在哪里？':'石柱上的浮雕，哪一处最出人意料？',
+    '后殿 · 寝宫':'看过棺床，再往后找一找双龙盘。',
+    '藻井':'目光移向穹顶，试着辨认祥云和八宝。',
+    '后殿 · 合葬寝室':'两座棺床之间，是什么把它们连在一起？'
+  };
+  const clue = document.createElement('div');
+  clue.className='scene-clue';
+  document.querySelector('#roomTitle').after(clue);
+  let clueTimer;
+  function showClue(){
+    clearTimeout(clueTimer);
+    clue.textContent=prompts[scenes[activeScene]?.title]||'';
+    clue.classList.toggle('seen',!!clue.textContent);
+    if(clue.textContent)clueTimer=setTimeout(()=>clue.classList.remove('seen'),8500);
+  }
   function applySceneDepth(index) {
+    clue.classList.remove('seen');
     if (!room) return;
     // Surface stays natural; the passage is dim, the inscription hall is
     // deliberately brighter for reading, then the rear rooms recede into dark.
@@ -53,7 +74,7 @@
   applySceneDepth(activeScene);
 
   function initAudio() {
-    if (!audioEnabled) return;
+    if (!audioEnabled || document.hidden) return;
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
     if (!audioContext) {
@@ -73,7 +94,7 @@
       source.loop = true;
       lowpass.type = 'lowpass';
       lowpass.frequency.value = 520;
-      roomToneGain.gain.value = .004;
+      roomToneGain.gain.value = .002;
       source.connect(lowpass).connect(roomToneGain).connect(audioContext.destination);
       source.start();
     }
@@ -81,7 +102,7 @@
   }
 
   function unlockMedia() {
-    if (mediaUnlocked) return;
+    if (!audioEnabled || document.hidden || mediaUnlocked) return;
     mediaUnlocked = true;
     [footstepClip, pickupClip].forEach((clip) => {
       clip.muted = true;
@@ -97,7 +118,7 @@
 
   function singleStep(weight = .7) {
     initAudio();
-    if (!audioEnabled) return;
+    if (!audioEnabled || document.hidden) return;
     clearTimeout(footstepStopTimer);
     footstepClip.volume = .24 * weight;
     footstepClip.currentTime = 0;
@@ -111,14 +132,14 @@
 
   function footsteps() {
     initAudio();
-    if (!audioEnabled) return;
+    if (!audioEnabled || document.hidden) return;
     [0, 500, 1000, 1500].forEach((delay, index) => {
       setTimeout(() => { if (audioEnabled && curtain.classList.contains('black')) singleStep(index % 2 ? .45 : .55); }, delay);
     });
   }
 
   function clickSound() {
-    if (!audioEnabled) return;
+    if (!audioEnabled || document.hidden) return;
     pickupClip.currentTime = 0;
     const attempt = pickupClip.play();
     attempt?.catch?.((error) => console.warn('点位音效未能播放', pickupClip.currentSrc, error));
@@ -284,6 +305,7 @@
   window.change = (sceneIndex) => {
     const target = Math.max(0,Math.min(Number(sceneIndex),scenes.length-1));
     const from = activeScene;
+    if (travel && !window.roomTravelBypass) return;
     if (target !== from) {
       cancelPendingEnding();
       resetMovement();
@@ -326,8 +348,11 @@
     }
   }
 
+  function reading(){
+    return document.querySelector('#panelMask.show,#viewer.show,.entry-flash[aria-hidden="false"],.entry-bridge[aria-hidden="false"]') || ending?.classList.contains('visible');
+  }
   function moveFrame(time) {
-    if (document.querySelector('#panelMask.show, #viewer.show') || ending?.classList.contains('visible')) {
+    if (reading()) {
       direction = { x: 0, y: 0 };
       movementFrame = 0;
       if (knob) { knob.style.left = '50%'; knob.style.top = '50%'; }
@@ -388,7 +413,13 @@
   stick?.addEventListener('pointerup', releaseStick);
   stick?.addEventListener('pointercancel', releaseStick);
 
+  stick?.addEventListener('lostpointercapture',releaseStick);
   const keyVector = new Set();
+  addEventListener('blur',()=>{
+    keyVector.clear();
+    if(stickPointer!==null)releaseStick({pointerId:stickPointer});
+    direction = { x: 0, y: 0 };
+  });
   function syncKeyboard() {
     direction = {
       x: Number(keyVector.has('ArrowRight') || keyVector.has('d')) - Number(keyVector.has('ArrowLeft') || keyVector.has('a')),
@@ -405,7 +436,7 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     unlockMedia();
-    if (document.querySelector('#panelMask.show') || ending?.classList.contains('visible') || travel || curtain.classList.contains('black')) {
+    if (reading() || travel || curtain.classList.contains('black')) {
       keyVector.delete(event.key);
       direction = { x: 0, y: 0 };
       return;
@@ -422,15 +453,25 @@
     unlockMedia();
     if (event.target.closest('.hotspot')) clickSound();
   }, true);
-  document.querySelector('#soundToggle')?.addEventListener('click', () => {
-    audioEnabled = !audioEnabled;
-    soundButton.textContent = `声景：${audioEnabled ? '开' : '关'}`;
+  function updateAudio() {
+    const audible = audioEnabled && !document.hidden;
+    soundButton.textContent = '声景：' + (audioEnabled ? '开' : '关');
     soundButton.setAttribute('aria-pressed', String(audioEnabled));
-    if (audioEnabled) initAudio();
-    if (audioEnabled) unlockMedia();
-    if (!audioEnabled) { clearTimeout(footstepStopTimer); [footstepClip, pickupClip].forEach((clip) => clip.pause()); }
-    if (roomToneGain && audioContext) roomToneGain.gain.setTargetAtTime(audioEnabled ? .002 : .0001, audioContext.currentTime, .3);
+    if (!audible) {
+      clearTimeout(footstepStopTimer);
+      [footstepClip, pickupClip].forEach(clip => clip.pause());
+    }
+    if (roomToneGain && audioContext) roomToneGain.gain.setTargetAtTime(audible ? .002 : 0, audioContext.currentTime, .12);
+  }
+  soundButton.addEventListener('click', () => {
+    audioEnabled = !audioEnabled;
+    Soundscape.remember(audioEnabled);
+    if (audioEnabled) { initAudio(); unlockMedia(); }
+    updateAudio();
   });
+  document.addEventListener('visibilitychange', updateAudio);
+  addEventListener('pageshow', () => { audioEnabled=Soundscape.enabled(); updateAudio(); });
+  updateAudio();
   document.querySelector('#endingClose')?.addEventListener('click', () => {
     ending?.classList.remove('visible');
     ending?.setAttribute('aria-hidden', 'true');
@@ -439,6 +480,7 @@
   img.addEventListener('load', () => {
     alignHotspots();
     if (pendingScene === activeScene) {
+      showClue();
       pendingScene = null;
       advanceLocked = false;
       if (stickPointer !== null && Math.hypot(direction.x, direction.y) > .045 && !movementFrame && !travel) {
@@ -450,6 +492,8 @@
     if (travel && travel.target === activeScene) finishTravel(activeScene);
   });
   img.addEventListener('error', () => {
+    pendingScene = null;
+    advanceLocked = false;
     if (travel && travel.target === activeScene) finishTravel(activeScene);
     curtain.classList.remove('turning');
   });

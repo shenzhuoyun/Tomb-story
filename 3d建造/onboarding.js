@@ -23,6 +23,12 @@
       Diorama.draw(canvas.getContext('2d'),scene,view,Diorama.sunshine(scene,640));
     }
     layer('soil');
+    if(difficulty==='easy'){
+      const ghost=document.createElement('canvas');
+      ghost.width=view.w;ghost.height=view.h;ghost.className='soil demo-target';
+      greenPreviews().draw(ghost.getContext('2d'),plan,view,[part],null);
+      art.append(ghost);
+    }
     scene.push(plan.mesh(part,4));
     layer('built');
     const name = plan.names[type];
@@ -40,8 +46,7 @@
     mark.className = 'drop';
     mark.style.left = x/10+'%';
     mark.style.top = y/4.4+'%';
-    if(difficulty==='easy')mark.style.cssText+=';background:#43cf8299;border:2px solid #a2ffd0;box-shadow:0 0 12px #35dc78';
-    art.append(mark);
+    if(difficulty!=='easy')art.append(mark);
     {
       const ghost = document.createElement('canvas');
       ghost.width = icon.width;
@@ -63,7 +68,7 @@
     const steps = [
       ['先看图纸','从图纸左侧的墓门往里走，依次是甬道、前庭、中庭和棺室。','展开图纸'],
       ['走进蜀僖王陵','点照片，在新标签页里看看墓门。看完点「回到建造」继续。','下一步'],
-      ['铺设石地','在左侧构件库找到「石铺地」，按住它，拖到沙盘上再松手。','继续'],
+      ['铺设石地',difficulty==='easy'?'按住左侧「石铺地」拖到绿影上。出现「松手安放」时松开。':'在左侧构件库找到「石铺地」，按住它，拖到沙盘上再松手。','继续'],
       difficulty === 'easy'
         ? ['安放墓门','按住「门殿」，拖到入口的绿色虚影上，松手安放。','开始建造']
         : difficulty === 'medium'

@@ -2,7 +2,7 @@
 window.OLD = {
   title:'陵寝旧事', note:'有艺术改编成分', time:'陵寝落成多年后 · 夜半',
   labels:{skip:'跳过  》', replay:'重看', music:['开启声音','关闭声音'],view:'查看实景',map:'前往地图',hint:'点按照片里的两处光圈，辨认洞口。'},
-  assets:{home:'visitor.webp', hills:'mound.webp', hall:'vault.webp',steps:'../../2 僖王陵/音效/脚步声.mp3',knock:null,music:OPENING.assets.music.replace('音效/','../../0 开篇介绍/音效/')},
+  assets:{home:'visitor.webp', hills:'mound.webp', hall:'vault.webp',steps:'../../2 僖王陵/音效/脚步声.mp3',knock:'../../soundscape/knock.wav',music:'../../soundscape/night.wav'},
   routes:{tour:'../../2 僖王陵/explore.html',map:'../../1 地图页/map.html'},
   timing:{intro:4100,char:55,ending:2800,fade:900},
   lines:[['来客','听说蜀王的陵寝，当年是你参与修建的？'],['我','何事？'],['来客','王爷已入土多年。那些金银珍宝，难道真要永远留在地下？'],['来客','事成之后，自然少不了你的那一份。']],
